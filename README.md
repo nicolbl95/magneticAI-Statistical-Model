@@ -1,4 +1,4 @@
-<!-- Emplacement de la bannière principale — image à fournir lors d'une étape ultérieure -->
+<img src="assets/banner.png" alt="magneticAI — Des préférences humaines à la prédiction statistique : données humaines, labellisation LLM, modélisation Elastic Net, score applicatif" width="100%">
 
 # magneticAI — Modélisation statistique des préférences visuelles et labellisation automatisée par LLM
 
@@ -69,6 +69,7 @@ magneticAI-Statistical-Model/
 ├── README.md
 ├── .gitignore
 ├── assets/
+│   ├── banner.png                       # bannière principale du projet
 │   ├── screenshots/                     # captures des interfaces web et mobiles
 │   │   ├── mobile-upload.jpg
 │   │   ├── mobile-gallery.jpg
