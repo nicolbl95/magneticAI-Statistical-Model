@@ -69,15 +69,24 @@ magneticAI-Statistical-Model/
 ├── README.md
 ├── .gitignore
 ├── assets/
-│   ├── screenshots/                     # captures des applications web et mobiles
+│   ├── screenshots/                     # captures des interfaces web et mobiles
+│   │   ├── mobile-upload.jpg
+│   │   ├── mobile-gallery.jpg
+│   │   ├── mobile-good-potential.jpg
+│   │   ├── mobile-low-score.png
+│   │   ├── mobile-account.jpg
+│   │   ├── web-score-effective.png
+│   │   └── web-score-tweakable.png
 │   ├── diagrams/                        # schémas d'architecture
 │   │   ├── model-training.svg
 │   │   ├── labeling-pipeline.svg
 │   │   └── prediction-pipeline.svg
-│   └── charts/                          # graphiques statistiques
+│   └── charts/                          # graphiques et visuels statistiques
 │       ├── photo-type-distribution.svg
 │       ├── framing-distribution.svg
-│       └── variable-selection.svg
+│       ├── variable-selection.svg
+│       ├── model-final-metrics.png
+│       └── changeable-features.png
 ├── docs/                                # documentation technique détaillée
 └── examples/                            # démonstrations reproductibles
 ```
@@ -178,6 +187,8 @@ Cette distinction est essentielle pour lire les chiffres :
 Les évaluations ont fait l'objet d'un **contrôle qualité**, puis ont été agrégées en une note moyenne par photographie. Aucun taux d'exclusion n'est avancé ici.
 
 À titre de repère, le rapport 19 516 / 500 correspond à une moyenne arithmétique d'environ 39 évaluations par photographie. Il s'agit d'un calcul dérivé, qui ne présume pas d'un plan de collecte équilibré entre photographies.
+
+L'échelle de 1 à 5 est celle de la **collecte**. L'application, elle, affiche les scores sur une échelle de 1 à 10 ; la [section 12](#12-présentation-des-applications) explique ce choix et son articulation avec la modélisation.
 
 ---
 
@@ -402,6 +413,8 @@ lambda_best <- model_single$lambda.min
 
 > **Statut du R² ajusté.** Le R² ajusté classique est calculé à partir du nombre de coefficients retenus. Dans une régression régularisée, où les coefficients sont pénalisés et non estimés par les moindres carrés ordinaires, il constitue un **indicateur descriptif approximatif** et non une mesure de qualité d'ajustement au sens habituel.
 
+Ces six valeurs sont également rassemblées dans un visuel de synthèse, présenté en [section 10](#10-résultats-statistiques-et-interprétabilité).
+
 ### Sélection des variables
 
 ![Sélection des variables par la régularisation](assets/charts/variable-selection.svg)
@@ -444,6 +457,12 @@ Cette correction est **heuristique**. Elle n'est pas un intervalle de confiance,
 
 ## 10. Résultats statistiques et interprétabilité
 
+### Chiffres définitifs du modèle
+
+![Synthèse des chiffres définitifs du modèle : R² 0,7339, R² ajusté 0,5514, RMSE 0,2988, 500 photographies, 344 variables candidates, 203 coefficients non nuls](assets/charts/model-final-metrics.png)
+
+Ce visuel reprend les valeurs détaillées en [section 8](#8-modélisation-statistique--elastic-net) : les trois métriques d'ajustement et les trois effectifs. La même réserve s'y applique — R², R² ajusté et RMSE sont calculés sur les données d'ajustement, et non sur un jeu de test indépendant. La barre inférieure illustre la répartition issue de la régularisation : 203 variables retenues, 141 coefficients nuls.
+
 ### Contribution individuelle des variables
 
 Le modèle est linéaire : la prédiction est la somme de la constante et des contributions de chaque variable, une contribution étant le produit du coefficient par la valeur de la variable. Cette structure permet de décomposer une note en facteurs, et de présenter à l'utilisateur des **facteurs favorables ou défavorables** associés à sa photographie.
@@ -457,15 +476,15 @@ Deux précautions encadrent cette lecture :
 
 L'importance d'un coefficient ne garantit pas sa stabilité statistique : un coefficient élevé peut reposer sur peu d'observations, ou sur une colinéarité avec d'autres variables.
 
-> **Illustration à venir** — `assets/charts/changeable-features.png`
->
-> <!-- ![Contribution des variables changeables au score applicatif](assets/charts/changeable-features.png) -->
+![Variables changeables — exemples de contributions au score applicatif](assets/charts/changeable-features.png)
+
+<p align="center"><sub>Contributions de six variables changeables au score applicatif, avec l'effectif de photographies portant chaque label.</sub></p>
 
 Le graphique présente des **exemples de coefficients applicatifs ajustés**, c'est-à-dire après application des étapes de la [section 9](#9-ajustement-des-coefficients-selon-les-effectifs). Il ne démontre pas d'effet causal.
 
 > **Note de lecture.** Dans ce graphique, le libellé évoquant un costume correspond à la catégorie historique *sports coat without tie*, c'est-à-dire une veste habillée sans cravate.
 
-**Publication des coefficients.** L'intégralité des coefficients est une information propriétaire et n'est pas publiée dans ce dépôt. Seules des vues agrégées, nécessaires à la compréhension de la méthode, sont envisagées.
+**Publication des coefficients.** La table complète des coefficients est une information propriétaire et n'est pas publiée dans ce dépôt. Le graphique ci-dessus en montre six exemples, choisis pour illustrer la lecture d'une contribution et de son effectif ; il ne prétend pas à l'exhaustivité et ne doit pas être lu comme un classement des variables les plus influentes.
 
 ---
 
@@ -493,7 +512,9 @@ Le code de production correspondant à cette architecture n'est pas publié dans
 
 ## 12. Présentation des applications
 
-Le MVP a été lancé le **3 janvier 2026**.
+Le MVP a été lancé le **3 janvier 2026**. Le produit a été décliné sur trois supports : une **application web**, une application **iOS** et une application **Android**. Les captures intégrées dans cette section proviennent de ces interfaces et montrent la restitution du score telle qu'un utilisateur la découvre.
+
+### Références du produit
 
 | Support | Lien |
 |---|---|
@@ -505,20 +526,56 @@ Le MVP a été lancé le **3 janvier 2026**.
 
 Ces liens sont présentés comme les **références historiques du produit**. Leur disponibilité actuelle n'a pas été vérifiée et ne doit pas être présumée.
 
-Le produit a été conçu avec mon cofondateur, et j'ai piloté sa dimension statistique et data. Le développement des frontends React et React Native a été réalisé par l'équipe de développement.
+### De l'échelle de collecte à l'échelle d'affichage
 
-> **Illustrations à venir** — six captures attendues dans `assets/screenshots/`. Balisage prêt à activer, dimensions à ajuster aux fichiers réels.
->
-> <!--
-> <img src="assets/screenshots/mobile-gallery.jpg" width="190" alt="Galerie mobile">
-> <img src="assets/screenshots/mobile-upload.jpg" width="190" alt="Téléversement d'une photographie">
-> <img src="assets/screenshots/mobile-score.webp" width="190" alt="Score affiché sur mobile">
-> <img src="assets/screenshots/mobile-low-score.webp" width="190" alt="Score faible affiché sur mobile">
->
-> <img src="assets/screenshots/web-score.png" width="860" alt="Score affiché sur l'application web">
->
-> <img src="assets/screenshots/web-feedback.png" width="860" alt="Retour détaillé sur l'application web">
-> -->
+Les évaluations humaines et le score affiché dans l'application n'utilisent pas la même échelle. C'est un choix de chaque interface, et non un héritage accidentel.
+
+| Contexte | Échelle | Destinataire |
+|---|---|---|
+| Collecte des évaluations ([section 4](#4-collecte-des-données-et-contrôle-qualité)) | **1 à 5** | Évaluatrices |
+| Restitution dans l'application | **1 à 10** | Utilisateur final |
+
+L'échelle courte de la collecte était adaptée à l'outil de notation : une interface réduite à cinq boutons, une charge cognitive plus faible et un temps de décision ramené à quelques secondes par photographie. Dix niveaux n'apportaient rien pour cette tâche, d'autant que l'agrégation de plusieurs dizaines de notes par photographie rétablit la finesse de mesure au niveau de la variable cible.
+
+L'échelle de 1 à 10 a été retenue pour le produit : elle est plus familière pour un utilisateur final, et sa granularité rend les écarts entre photographies plus lisibles. Les sorties du modèle sont donc **normalisées sur cette échelle de 1 à 10** pour l'affichage.
+
+> **Ce qui reste inchangé.** La modélisation repose intégralement sur les évaluations humaines d'origine, recueillies de 1 à 5. Le passage à 1 à 10 intervient **après** l'estimation, dans la restitution produit : c'est une mise en forme de la sortie, et non une transformation de la variable cible ou des données d'entraînement. La formule exacte de ce report relève de l'implémentation et n'est pas documentée ici ; elle ne doit pas être confondue avec le facteur 5 appliqué aux coefficients applicatifs ([section 9](#9-ajustement-des-coefficients-selon-les-effectifs)).
+
+### Interface mobile
+
+Les captures ci-dessous ont été relevées sur l'application mobile, sur Android et sur iOS (build de distribution TestFlight). Elles couvrent les quatre écrans du parcours utilisateur : accueil et téléversement, galerie, restitution du score, gestion de compte.
+
+<table>
+<tr>
+<td align="center"><img src="assets/screenshots/mobile-upload.jpg" width="165" alt="Écran d'accueil avec la zone de téléversement d'une photographie"><br><b>Accueil · téléversement</b><br><sub>Android</sub></td>
+<td align="center"><img src="assets/screenshots/mobile-gallery.jpg" width="165" alt="Galerie de photographies analysées, chacune accompagnée de son score"><br><b>Galerie</b><br><sub>Android</sub></td>
+<td align="center"><img src="assets/screenshots/mobile-good-potential.jpg" width="165" alt="Restitution mobile d'un score de 6 sur 10, mention Good Potential"><br><b>Score · 6/10</b><br><sub>Android</sub></td>
+<td align="center"><img src="assets/screenshots/mobile-low-score.png" width="165" alt="Restitution mobile d'un score inférieur à 4 sur 10, mention Low Effectiveness"><br><b>Score · &lt;4/10</b><br><sub>iOS</sub></td>
+<td align="center"><img src="assets/screenshots/mobile-account.jpg" width="165" alt="Écran de compte : quota de téléversement, stockage de galerie, abonnement"><br><b>Compte</b><br><sub>Android</sub></td>
+</tr>
+</table>
+
+Dans la galerie, les scores apparaissent avec une décimale : l'échelle de 1 à 10 est continue, et non une succession de paliers entiers. La restitution d'une photographie comporte toujours trois blocs — un niveau qualitatif (*Good Potential*, *Low Effectiveness*), une liste de points d'appui et une liste de points à reconsidérer — qui traduisent en langage courant les contributions du modèle et les labels du LLM.
+
+### Interface web
+
+Les deux captures ci-dessous ont été relevées sur l'application web, dans son rendu desktop. Elles montrent deux niveaux de restitution pour un même écran.
+
+<img src="assets/screenshots/web-score-effective.png" width="860" alt="Score de 6,5 sur 10, mention Effective, sur l'application web">
+
+<p align="center"><sub>Score <b>6,5/10 — Effective</b> : trois points d'appui, aucun point à reconsidérer.</sub></p>
+
+<img src="assets/screenshots/web-score-tweakable.png" width="860" alt="Score de 5 sur 10, mention Tweakable, sur l'application web">
+
+<p align="center"><sub>Score <b>5/10 — Tweakable</b> : deux points d'appui, un point à reconsidérer, et la mention « magneticAI can make labeling mistakes » en pied d'écran.</sub></p>
+
+Le second exemple illustre une pratique que l'on retrouve sur les deux supports : l'incertitude propre à la labellisation automatisée est **affichée à l'utilisateur**, et pas seulement documentée dans la méthode.
+
+### Constat transversal
+
+Web et mobile restituent la même information — un score, des facteurs favorables, des facteurs défavorables — avec une mise en page adaptée à l'écran. Le score provient du modèle statistique ; les libellés qui l'accompagnent proviennent des labels produits par le LLM. Aucun de ces écrans n'affiche une note attribuée par le LLM.
+
+Le produit a été conçu avec mon cofondateur, et j'ai piloté sa dimension statistique et data. Le développement des frontends React et React Native a été réalisé par l'équipe de développement.
 
 ---
 
