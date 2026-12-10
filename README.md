@@ -413,17 +413,17 @@ lambda_best <- model_single$lambda.min
 
 > **Statut du R² ajusté.** Le R² ajusté classique est calculé à partir du nombre de coefficients retenus. Dans une régression régularisée, où les coefficients sont pénalisés et non estimés par les moindres carrés ordinaires, il constitue un **indicateur descriptif approximatif** et non une mesure de qualité d'ajustement au sens habituel.
 
-Ces six valeurs sont également rassemblées dans un visuel de synthèse, présenté en [section 10](#10-résultats-statistiques-et-interprétabilité).
+### Synthèse des chiffres définitifs
+
+![Synthèse des chiffres définitifs du modèle : R² 0,7339, R² ajusté 0,5514, RMSE 0,2988, 500 photographies, 344 variables candidates, 203 coefficients non nuls](assets/charts/model-final-metrics.png)
+
+Les deux tableaux précédents sont rassemblés dans ce visuel unique. La réserve de portée s'y applique sans changement, ainsi que celle sur le statut du R² ajusté.
 
 ### Sélection des variables
 
-![Sélection des variables par la régularisation](assets/charts/variable-selection.svg)
-
 Sur 344 variables candidates, la régularisation conserve 203 coefficients non nuls et met 141 coefficients à zéro. La mise à zéro d'un coefficient signifie que la variable n'apporte pas de contribution propre, compte tenu des autres variables du modèle — et non qu'elle est dépourvue de lien avec la note.
 
-> **Illustration à venir** — `assets/screenshots/r-model-production.webp`
->
-> <!-- ![Extrait R du modèle de production](assets/screenshots/r-model-production.webp) -->
+Ces deux effectifs figurent déjà dans le visuel de synthèse ci-dessus. Le graphique qui les détaille en pourcentages est conservé dans le dépôt sous `assets/charts/variable-selection.svg`, sans être affiché une seconde fois.
 
 ---
 
@@ -457,11 +457,7 @@ Cette correction est **heuristique**. Elle n'est pas un intervalle de confiance,
 
 ## 10. Résultats statistiques et interprétabilité
 
-### Chiffres définitifs du modèle
-
-![Synthèse des chiffres définitifs du modèle : R² 0,7339, R² ajusté 0,5514, RMSE 0,2988, 500 photographies, 344 variables candidates, 203 coefficients non nuls](assets/charts/model-final-metrics.png)
-
-Ce visuel reprend les valeurs détaillées en [section 8](#8-modélisation-statistique--elastic-net) : les trois métriques d'ajustement et les trois effectifs. La même réserve s'y applique — R², R² ajusté et RMSE sont calculés sur les données d'ajustement, et non sur un jeu de test indépendant. La barre inférieure illustre la répartition issue de la régularisation : 203 variables retenues, 141 coefficients nuls.
+Les chiffres d'ajustement du modèle sont présentés en [section 8](#8-modélisation-statistique--elastic-net). Cette section porte sur l'usage qui en est fait : la lecture d'un coefficient, puis la restitution des contributions au score.
 
 ### Contribution individuelle des variables
 
@@ -535,9 +531,11 @@ Les évaluations humaines et le score affiché dans l'application n'utilisent pa
 | Collecte des évaluations ([section 4](#4-collecte-des-données-et-contrôle-qualité)) | **1 à 5** | Évaluatrices |
 | Restitution dans l'application | **1 à 10** | Utilisateur final |
 
-L'échelle courte de la collecte était adaptée à l'outil de notation : une interface réduite à cinq boutons, une charge cognitive plus faible et un temps de décision ramené à quelques secondes par photographie. Dix niveaux n'apportaient rien pour cette tâche, d'autant que l'agrégation de plusieurs dizaines de notes par photographie rétablit la finesse de mesure au niveau de la variable cible.
+L'échelle courte relève d'une **intention de conception** : cinq boutons plutôt que dix, pour limiter la charge cognitive de l'évaluatrice et raccourcir le temps passé sur chaque photographie. Pour cette tâche, la finesse supplémentaire des dix niveaux n'aurait servi à rien, puisque l'agrégation de plusieurs dizaines de notes par photographie rétablit cette finesse au niveau de la variable cible.
 
-L'échelle de 1 à 10 a été retenue pour le produit : elle est plus familière pour un utilisateur final, et sa granularité rend les écarts entre photographies plus lisibles. Les sorties du modèle sont donc **normalisées sur cette échelle de 1 à 10** pour l'affichage.
+L'échelle de 1 à 10 a été retenue pour le produit pour les mêmes raisons de conception : elle est plus familière pour un utilisateur final, et sa granularité rend les écarts entre photographies plus lisibles. Les sorties du modèle sont donc **reportées sur cette échelle de 1 à 10** pour l'affichage.
+
+Ces motivations décrivent la logique des interfaces. Elles n'ont fait l'objet d'aucune mesure expérimentale dans ce projet et ne constituent pas des résultats.
 
 > **Ce qui reste inchangé.** La modélisation repose intégralement sur les évaluations humaines d'origine, recueillies de 1 à 5. Le passage à 1 à 10 intervient **après** l'estimation, dans la restitution produit : c'est une mise en forme de la sortie, et non une transformation de la variable cible ou des données d'entraînement. La formule exacte de ce report relève de l'implémentation et n'est pas documentée ici ; elle ne doit pas être confondue avec le facteur 5 appliqué aux coefficients applicatifs ([section 9](#9-ajustement-des-coefficients-selon-les-effectifs)).
 
@@ -575,7 +573,7 @@ Le second exemple illustre une pratique que l'on retrouve sur les deux supports 
 
 Web et mobile restituent la même information — un score, des facteurs favorables, des facteurs défavorables — avec une mise en page adaptée à l'écran. Le score provient du modèle statistique ; les libellés qui l'accompagnent proviennent des labels produits par le LLM. Aucun de ces écrans n'affiche une note attribuée par le LLM.
 
-Le produit a été conçu avec mon cofondateur, et j'ai piloté sa dimension statistique et data. Le développement des frontends React et React Native a été réalisé par l'équipe de développement.
+La répartition des rôles entre la cofondation, le pilotage data et le développement des interfaces est détaillée en [section 14](#14-contributions-personnelles-et-compétences-techniques).
 
 ---
 
