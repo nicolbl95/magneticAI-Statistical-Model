@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 686" width="860" height="686" role="img">
+  <title>Schéma 4 — Évolution de l'architecture statistique : estimation séquentielle, puis estimation conjointe</title>
+  <style>
+    text { font-family: system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .bg { fill: #ffffff; }
+    .t1 { fill: #1f2328; }
+    .t2 { fill: #59636e; }
+    .axis { stroke: #d0d7de; }
+    .bar { fill: #0969da; }
+    .bar2 { fill: #d0d7de; }
+    .intxt { fill: #ffffff; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; }
+    .alt { fill: #ddf4ff; stroke: #0969da; }
+    .arrow { stroke: #59636e; }
+    .arrowhead { fill: #59636e; }
+    .panel { fill: none; stroke: #d0d7de; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .t1 { fill: #e6edf3; }
+      .t2 { fill: #9198a1; }
+      .axis { stroke: #30363d; }
+      .bar { fill: #1f6feb; }
+      .bar2 { fill: #30363d; }
+      .intxt { fill: #ffffff; }
+      .box { fill: #161b22; stroke: #30363d; }
+      .alt { fill: #0c2d6b; stroke: #1f6feb; }
+      .arrow { stroke: #9198a1; }
+      .arrowhead { fill: #9198a1; }
+      .panel { stroke: #30363d; }
+    }
+  </style>
+  <rect class="bg" x="0" y="0" width="860" height="686" />
+
+  <text class="t1" x="40" y="38" font-size="16" font-weight="600">Schéma 4 — Deux modèles séquentiels, puis un modèle conjoint</text>
+  <text class="t2" x="40" y="60" font-size="12">Phase expérimentale antérieure (à gauche) et architecture retenue (à droite)</text>
+
+  <rect class="panel" x="40" y="80" width="380" height="536" rx="10" stroke-width="1" stroke-dasharray="4 3" />
+  <rect class="panel" x="440" y="80" width="380" height="536" rx="10" stroke-width="1" stroke-dasharray="4 3" />
+
+  <text class="t1" x="60" y="108" font-size="13" font-weight="600">Estimation séquentielle</text>
+  <text class="t2" x="60" y="126" font-size="11">Première architecture expérimentale</text>
+
+  <text class="t1" x="460" y="108" font-size="13" font-weight="600">Estimation conjointe</text>
+  <text class="t2" x="460" y="126" font-size="11">Architecture documentée en section 8 du README</text>
+
+  <rect class="box" x="60" y="142" width="340" height="62" rx="8" stroke-width="1" />
+  <text class="t1" x="76" y="167" font-size="13" font-weight="600">Notes humaines agrégées</text>
+  <text class="t2" x="76" y="187" font-size="11">500 photographies, note moyenne de 1 à 5</text>
+
+  <line class="arrow" x1="230" y1="204" x2="230" y2="228" stroke-width="1.5" />
+  <polygon class="arrowhead" points="225,227 235,227 230,236" />
+
+  <rect class="box" x="60" y="238" width="340" height="76" rx="8" stroke-width="1" />
+  <text class="t1" x="76" y="263" font-size="13" font-weight="600">Modèle 1 — Elastic Net, alpha = 0,5</text>
+  <text class="t2" x="76" y="283" font-size="11">Variables fixes seules</text>
+  <text class="t2" x="76" y="300" font-size="11">34 variables catégorielles dans la première liste</text>
+
+  <line class="arrow" x1="230" y1="314" x2="230" y2="338" stroke-width="1.5" />
+  <polygon class="arrowhead" points="225,337 235,337 230,346" />
+  <text class="t2" x="246" y="332" font-size="11">prédiction de référence</text>
+
+  <rect class="alt" x="60" y="348" width="340" height="76" rx="8" stroke-width="1" />
+  <text class="t1" x="76" y="373" font-size="13" font-weight="600">Résidualisation</text>
+  <text class="t2" x="76" y="393" font-size="11">résidu = note humaine − prédiction du modèle 1</text>
+  <text class="t2" x="76" y="410" font-size="11">le résidu devient la cible de l'étape 2</text>
+
+  <line class="arrow" x1="230" y1="424" x2="230" y2="448" stroke-width="1.5" />
+  <polygon class="arrowhead" points="225,447 235,447 230,456" />
+
+  <rect class="box" x="60" y="458" width="340" height="76" rx="8" stroke-width="1" />
+  <text class="t1" x="76" y="483" font-size="13" font-weight="600">Modèle 2 — Elastic Net, alpha = 0,5</text>
+  <text class="t2" x="76" y="503" font-size="11">Variables changeables</text>
+  <text class="t2" x="76" y="520" font-size="11">expliquent ce que les variables fixes laissent</text>
+
+  <text class="t2" x="60" y="570" font-size="11">Chaque famille n'est lue que dans la limite</text>
+  <text class="t2" x="60" y="586" font-size="11">que l'étape précédente lui laisse.</text>
+
+  <rect class="box" x="460" y="142" width="340" height="112" rx="8" stroke-width="1" />
+  <text class="t1" x="476" y="167" font-size="13" font-weight="600">Toutes les variables ensemble</text>
+  <text class="t2" x="476" y="187" font-size="11">Variables fixes et variables changeables</text>
+  <text class="t2" x="476" y="204" font-size="11">61 variables d'entrée dans la version finale,</text>
+  <text class="t2" x="476" y="220" font-size="11">avant encodage one-hot</text>
+  <text class="t2" x="476" y="240" font-size="11">→ 344 variables candidates après encodage (V1)</text>
+
+  <line class="arrow" x1="630" y1="254" x2="630" y2="278" stroke-width="1.5" />
+  <polygon class="arrowhead" points="625,277 635,277 630,286" />
+  <text class="t2" x="646" y="272" font-size="11">matrice unique</text>
+
+  <rect class="alt" x="460" y="288" width="340" height="112" rx="8" stroke-width="1" />
+  <text class="t1" x="476" y="313" font-size="13" font-weight="600">Un seul Elastic Net, alpha = 0,055</text>
+  <text class="t2" x="476" y="333" font-size="11">Tous les coefficients estimés simultanément,</text>
+  <text class="t2" x="476" y="350" font-size="11">à effectifs de variables comparables</text>
+  <text class="t2" x="476" y="370" font-size="11">→ 203 coefficients non nuls, 141 mis à zéro</text>
+
+  <text class="t2" x="460" y="430" font-size="11">Un coefficient obtenu ainsi mesure une association</text>
+  <text class="t2" x="460" y="446" font-size="11">nettoyée des autres variables du modèle —</text>
+  <text class="t2" x="460" y="462" font-size="11">pas un effet marginal, pas un effet causal.</text>
+
+  <text class="t1" x="40" y="646" font-size="12" font-weight="600">La distinction fixes / changeables est restée : comme couche de restitution produit, plus comme séparation d'estimation.</text>
+  <text class="t2" x="40" y="668" font-size="11">Aucun résultat comparatif (RMSE, R²) n'est publié pour l'architecture séquentielle : ses sorties ne sont pas diffusables.</text>
+</svg>

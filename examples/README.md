@@ -43,17 +43,20 @@ R 3.6.1 et glmnet 4.1.8. Elle n'a pas été testée sous R 4.x, mais elle n'util
 aucune fonctionnalité postérieure à R 3.6 : pas de pipe natif, pas de
 formule `\(x)`, pas de opérateur `|` dans les formules.
 
-**Sorties.** Les chiffres sont imprimés dans la console. Cinq figures PNG sont
+**Sorties.** Les chiffres sont imprimés dans la console. Six figures PNG sont
 écrites dans `examples/output/`, répertoire volontairement absent du
-versionnement : il s'agit d'artefacts régénérables, pas des sources.
+versionnement : il s'agit d'artefacts régénérables, pas des sources. Trois
+d'entre elles sont en revanche versionnées dans `examples/figures/` et affichées
+plus bas, pour qu'un lecteur puisse juger du travail sans installer R.
 
-| Fichier | Contenu |
-|---|---|
-| `01_exploration.png` | distribution de la cible, quinze modalités les plus rares |
-| `02_correlations.png` | matrice de corrélation par blocs de familles, associations les plus fortes entre familles |
-| `03_regularisation.png` | courbe de validation croisée, trajectoire des coefficients selon lambda |
-| `04_performance.png` | prédit contre observé (entraînement et test), résidus du test |
-| `05_interpretation.png` | coefficients extrêmes, décomposition complète d'une prédiction |
+| Fichier | Contenu | Versionné |
+|---|---|---|
+| `01_exploration.png` | distribution de la cible, quinze modalités les plus rares | non |
+| `02_correlations.png` | matrice de corrélation par blocs de familles, associations les plus fortes entre familles | non |
+| `03_validation.png` | courbe de validation croisée selon lambda, lambda.min et lambda.1se | oui, sous `cross-validation-curve.png` |
+| `04_chemin.png` | trajectoire des coefficients selon lambda, nombre de coefficients non nuls | oui, sous `regularization-path.png` |
+| `05_performance.png` | prédit contre observé (entraînement et test), résidus du test | non |
+| `06_interpretation.png` | coefficients extrêmes, décomposition complète d'une prédiction | oui, sous `coefficient-interpretation.png` |
 
 ## Le jeu de données synthétique
 
@@ -104,12 +107,70 @@ donc bien une note moyenne, avec son propre bruit d'échantillonnage.
 | Séparation | 80 % / 20 %, tirage unique, le test est mis de côté avant l'encodage |
 | Entraînement | `cv.glmnet` avec `alpha = 0.055`, `nfolds = 10`, `lambda.min.ratio = 1e-5`, `nlambda = 300`, sélection `lambda.min` — la configuration documentée en section 8 du README |
 | Évaluation | ajustement, validation croisée et test séparés ; référence naïve (moyenne d'entraînement) en comparaison |
+| Protocole | dix assertions sur la séparation, la validation croisée, le choix de lambda, l'encodage et la cible — le script échoue si l'une d'elles échoue |
+| Bornage | démonstration secondaire `pmin(5, pmax(1, .))`, présentée à part des métriques principales |
 | Interprétabilité | coefficients extrêmes, décomposition d'une prédiction, vérification numérique de la somme |
 
-**Aucune fuite de données.** Le jeu de test n'intervient ni dans la définition
-des niveaux, ni dans le choix de lambda, ni dans l'ajustement. La validation
-croisée est interne au seul jeu d'entraînement. Les hyperparamètres ne sont pas
-réglés sur le test.
+**Absence de fuite de données : ce qui est vérifié, et comment.** L'absence de
+fuite ne se déduit pas des résultats. Un ordre de RMSE — ajustement, validation
+croisée, test — est ce que produit en général un protocole sain, mais ce n'est
+pas une preuve : un protocole fautif peut donner des courbes bien ordonnées, et
+un protocole correct peut donner des courbes désordonnées par simple hasard
+d'échantillonnage. La vérification porte donc sur le protocole et sur le code. Le
+script en exécute dix, sous forme d'assertions : si l'une échoue, l'exécution
+s'arrête.
+
+| Point de contrôle | Vérification effective dans le code | Résultat |
+|---|---|---|
+| Séparation avant toute transformation apprise des données | jeux disjoints et exhaustifs (aucune `id` commune, 400 + 100 = 500) ; toutes les modalités du jeu de test existent dans les niveaux de facteurs figés sur l'entraînement | OK |
+| Validation croisée exclusivement sur l'entraînement | l'appel enregistré par `cv.glmnet` porte sur `X_train`/`y_train` et ne mentionne ni `X_test` ni `y_test` | OK |
+| Aucun choix d'hyperparamètre à partir du test | `lambda.min` est exactement l'argument de la grille qui minimise `fit$cvm`, courbe calculée sur les seuls plis internes ; `cvm`, `lambda` et `nzero` ont même longueur | OK |
+| Encodage cohérent des variables | `stopifnot(identical(colnames(X_train), colnames(X_test)))` ; toutes les colonnes sont des indicatrices 0/1 | OK |
+| Absence de contamination de la variable cible | ni `note` ni `n_evals` ne figurent parmi les 53 variables explicatives | OK |
+| Aucune variable construite à partir des notes | chaque colonne explicative commence par le nom d'une des neuf familles de labels ou par l'un des deux termes d'interaction déclarés ; les deux interactions sont recalculées à partir des seuls labels et comparées colonne à colonne | OK |
+
+La cible de cette démonstration est bien construite à partir des notes — c'est sa
+définition. Ce qui ne doit pas l'être, ce sont les variables explicatives, et
+c'est ce que contrôlent les deux dernières lignes.
+
+## Trois figures de la démonstration
+
+Ces trois figures sont produites par l'exécution réelle du script et versionnées
+dans `examples/figures/`. Elles sont régénérables : `Rscript
+examples/elastic_net_demo.R` écrit `03_validation.png`, `04_chemin.png` et
+`06_interpretation.png` dans `examples/output/`, et les copies versionnées
+ci-dessous sont identiques octet pour octet à cette sortie.
+
+### Sélection de lambda par validation croisée
+
+![Courbe de validation croisée : RMSE croisée selon log(lambda), avec lambda.min et lambda.1se](figures/cross-validation-curve.png)
+
+La courbe est l'erreur moyenne en validation croisée sur le seul jeu
+d'entraînement, avec ses barres de ± 1 écart-type. Le creux marque
+`lambda.min = 0,048073` ; la verticale pointillée marque `lambda.1se`, la valeur
+la plus régularisée dont l'erreur reste à moins d'un écart-type du minimum. À
+gauche du creux, la pénalité est trop faible et le modèle apprend du bruit ; à
+droite, elle écrase les coefficients utiles.
+
+### Chemin de régularisation
+
+![Trajectoires des coefficients et nombre de coefficients non nuls selon lambda](figures/regularization-path.png)
+
+Volet gauche : chaque courbe est un coefficient, de la grille la moins pénalisée
+vers la plus pénalisée. Volet droit : lecture agrégée du même chemin, le nombre
+de coefficients non nuls. C'est la tension documentée en [section 8 du
+README](../README.md#8-modélisation-statistique--elastic-net) entre performance
+et richesse informationnelle : un alpha proche de 0 retient beaucoup de
+coefficients, et le modèle n'est parcimonieux que si on le force à l'être.
+
+### Décomposition et coefficients extrêmes
+
+![Huit coefficients positifs et huit négatifs, puis décomposition complète d'une prédiction](figures/coefficient-interpretation.png)
+
+Panneau haut : les coefficients extrêmes, à lire comme des écarts à la modalité
+de référence de leur famille. Panneau bas : la décomposition d'une photographie
+de test, constante puis contribution de chaque variable active, dont la somme
+reproduit `predict()` (vérifié par le script).
 
 ## Résultats obtenus
 
@@ -166,6 +227,35 @@ rapporté à la moyenne du jeu que l'on évalue, et la moyenne du test (3,6071)
 diffère de celle de l'entraînement (3,4953). Une prédiction constante n'a donc
 pas mécaniquement un R² de 0 hors échantillon.
 
+### Prédictions bornées : démonstration secondaire
+
+Une régression linéaire ne garantit pas que ses prédictions restent dans les
+limites de la variable cible. Ici, sur 100 photographies de test, **aucune
+prédiction ne descend sous 1 et deux dépassent 5** (plage : 1,69 à 5,18). Les
+métriques principales du tableau ci-dessus sont calculées sur les valeurs
+**brutes**, parce qu'elles caractérisent l'estimateur tel qu'il est ajusté.
+
+Le script conduit ensuite une démonstration secondaire, présentée à part :
+
+```r
+prediction_bornee <- pmin(5, pmax(1, prediction_brute))
+```
+
+| Variante | RMSE test | MAE test | R² test |
+|---|---|---|---|
+| Prédictions brutes — métriques principales | 0,4195 | 0,3261 | 0,6031 |
+| Prédictions écrêtées dans [1, 5] | 0,4174 | 0,3228 | 0,6069 |
+
+L'écart est faible (−0,0020 de RMSE) parce que deux observations seulement sont
+concernées. Ce bornage **ne remplace aucun chiffre principal** : un indicateur
+mesuré après écrêtage ne caractérise plus le même estimateur, il caractérise une
+règle de présentation.
+
+> **À ne pas confondre.** Cet écrêtage sur [1, 5] n'a aucun rapport avec la
+> transformation qui produit le score affiché dans l'application magneticAI sur
+> l'échelle de 1 à 10. Cette transformation n'est pas publiée, et aucune
+> équivalence n'est affirmée ou suggérée ici.
+
 ### Lecture des coefficients
 
 Extrait des dix coefficients les plus élevés et des dix plus faibles :
@@ -221,7 +311,9 @@ décomposition ne reproduisait pas `predict()`, le script échouerait.
 
 - **Un modèle linéaire n'est pas borné à l'intervalle 1–5.** Les prédictions
   sur le test s'étendent de 1,69 à 5,18, alors que la cible observée va de 1,92
-  à 4,92 : rien n'interdit à une régression linéaire de sortir du support.
+  à 4,92 : rien n'interdit à une régression linéaire de sortir du support. Le
+  script montre à part ce que donnerait un écrêtage, sans substituer ce
+  deuxième jeu de chiffres au premier.
 - **Les coefficients ne sont pas des tests statistiques.** Un coefficient non
   nul mesure un écart à une modalité de référence dans le modèle ; il n'affirme
   ni une significativité, ni un effet causal du fait de changer cette

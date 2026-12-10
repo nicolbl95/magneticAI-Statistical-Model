@@ -52,6 +52,7 @@ magneticAI traite un problème pour lequel aucun jeu de données de variables n'
 13. [Limites scientifiques et perspectives d'amélioration](#13-limites-scientifiques-et-perspectives-damélioration)
 14. [Contributions personnelles et compétences techniques](#14-contributions-personnelles-et-compétences-techniques)
 15. [Démonstration reproductible en R](#15-démonstration-reproductible-en-r)
+16. [Documentation statistique approfondie](#16-documentation-statistique-approfondie)
 
 ---
 
@@ -81,6 +82,7 @@ magneticAI-Statistical-Model/
 │   │   └── web-score-tweakable.png
 │   ├── diagrams/                        # schémas d'architecture
 │   │   ├── model-training.svg
+│   │   ├── model-architecture-evolution.svg
 │   │   ├── labeling-pipeline.svg
 │   │   └── prediction-pipeline.svg
 │   └── charts/                          # graphiques et visuels statistiques
@@ -89,11 +91,18 @@ magneticAI-Statistical-Model/
 │       ├── variable-selection.svg
 │       ├── model-final-metrics.png
 │       └── changeable-features.png
-├── docs/                                # documentation technique détaillée
+├── docs/                                # documentation statistique approfondie
+│   ├── model-development.md             # architecture séquentielle puis conjointe
+│   ├── statistical-interpretation.md    # échelles, variations, importance des labels
+│   └── statistical-segmentation.md      # modèles spécialisés et limites
 └── examples/                            # démonstration reproductible en R
     ├── elastic_net_demo.R               # script exécutable, données synthétiques
-    └── README.md                        # mode d'emploi et résultats de la démonstration
+    ├── README.md                        # mode d'emploi et résultats de la démonstration
+    └── figures/                         # trois figures versionnées, affichées dans examples/README.md
 ```
+
+`examples/output/`, où le script écrit ses six figures, est volontairement absent
+du versionnement : ce sont des artefacts régénérables.
 
 ---
 
@@ -118,6 +127,20 @@ La labellisation repose sur des catégories standardisées, définies dans un vo
 ### Association n'est pas causalité
 
 Les relations estimées par le modèle sont des associations statistiques entre des caractéristiques visuelles et des évaluations humaines. Elles ne démontrent pas qu'une caractéristique provoque une meilleure évaluation. Les variables explicatives étant corrélées entre elles, modifier une variable peut ne pas produire l'effet attendu.
+
+### Le constat déclaratif qui a motivé le produit
+
+Chaque évaluatrice a complété, avant la collecte, un **questionnaire de profil** destiné à contextualiser les réponses démographiques des participantes. Trois de ses questions éclairent la problématique du produit.
+
+| Question posée au panel | Réponses |
+|---|---|
+| « De 1 à 10, à quel point les hommes vous semblent-ils capables de choisir les meilleures photographies d'eux-mêmes pour Instagram ou un profil de rencontre ? » | moyenne déclarée **4,3 / 10** |
+| « Sur une application de rencontre, qu'est-ce qui pèse le plus dans votre décision ? » | **39** sur 50 : photos et biographie à parts égales · **10** : les photos seules · **1** : la biographie seule |
+| « Le profil Instagram d'un homme compte-t-il dans votre décision d'engager la conversation ? » | **94 %** le jugent pertinent (24 « compte assurément », 23 « compte modérément », 3 « ne compte pas ») |
+
+**Comment lire ces chiffres.** Ce sont des **opinions déclarées** par 50 évaluatrices, recueillies par questionnaire — la deuxième question autorisait explicitement une réponse par défaut pour les personnes n'ayant jamais utilisé d'application de rencontre. Ils ne mesurent **aucun comportement réel** : ni taux de swipe observé, ni durée de conversation, ni issue de rencontre. Ils contextualisent la problématique à l'origine du produit — l'écart perçu dans la qualité de sélection des photographies — et n'entrent dans aucune étape de la modélisation.
+
+La distinction avec le paragraphe ci-dessus est donc intentionnelle : les opinions déclarées sur le swipe ne sont pas des mesures du swipe.
 
 ---
 
@@ -166,9 +189,13 @@ La variable cible du modèle est la note moyenne par photographie, issue d'une c
 | Photographies | 500 |
 | Évaluatrices | 50 |
 | Évaluations humaines | 19 516 |
-| Âge moyen des évaluatrices | 31 ans |
+| Photographies évaluées par évaluatrice | de 50 à 500 |
+| Âge moyen des évaluatrices | 30,6 ans (arrondi à 31 ans dans les documents internes) |
+| Âge médian des évaluatrices | 29 ans |
 | Répartition géographique | 80 % américaines, 20 % canadiennes |
 | Échelle de notation initiale | 1 à 5 |
+| Note moyenne globale | 2,67 / 5 |
+| Note moyenne par photographie — extrêmes | 1,24 (la moins bien notée) à 4,18 (la mieux notée) |
 | Rémunération | 0,20 $ par photographie évaluée |
 
 ### Contraintes de passation
@@ -210,15 +237,36 @@ d'expérience équilibré.
 
 Le dispositif relève donc d'un **plan de collecte incomplet**. Chaque
 photographie a été soumise à un nombre d'évaluations qui lui est propre, et ce
-nombre varie d'une photographie à l'autre. Le modèle n'est pas ajusté sur les
-19 516 évaluations individuelles, mais sur les 500 notes moyennes, chacune
-calculée sur son propre effectif d'évaluations.
+nombre varie d'une photographie à l'autre. Le même constat vaut du côté des
+évaluatrices : chacune a noté **entre 50 et 500 photographies**. Le modèle n'est
+pas ajusté sur les 19 516 évaluations individuelles, mais sur les 500 notes
+moyennes, chacune calculée sur son propre effectif d'évaluations.
 
 Les 5 484 évaluations manquantes (25 000 − 19 516) correspondent à des
 **combinaisons évaluatrice–photographie qui n'ont pas été soumises**. Elles ne
 sont pas des évaluations rejetées par le contrôle qualité : celui-ci porte sur
 les 19 516 évaluations effectivement collectées, dont aucun taux d'exclusion
 n'est publié dans ce dépôt.
+
+### Repères de distribution des notes
+
+| Repère | Valeur | Portée |
+|---|---|---|
+| Note moyenne globale | **2,67 / 5** | moyenne des 19 516 évaluations individuelles |
+| Photographie la mieux notée | **4,18** | note moyenne de cette photographie |
+| Photographie la moins bien notée | **1,24** | note moyenne de cette photographie |
+
+La moyenne globale de 2,67 se situe **sous le point neutre de l'échelle de
+collecte**, qui est 3 : la réception de l'échantillon de photographies est, dans
+son ensemble, en demi-teinte. C'est un constat descriptif sur les données, pas une
+propriété du modèle.
+
+Les documents internes décrivent les données utilisées comme des **notes moyennes
+centrées**. La formule exacte de ce centrage — grandeur centrée, valeur
+retranchée, moment de l'opération — **n'est pas disponible** ; elle n'est donc pas
+reproduite ici, et aucune substitution n'est proposée. Elle ne doit pas être
+confondue avec la normalisation affine de l'échelle 1–5 vers une échelle partant
+de 0, documentée dans **[docs/statistical-interpretation.md](docs/statistical-interpretation.md#1-trois-opérations-trois-objets-distincts)**.
 
 L'échelle de 1 à 5 est celle de la **collecte**. L'application, elle, affiche les scores sur une échelle de 1 à 10 ; la [section 12](#12-présentation-des-applications) explique ce choix et son articulation avec la modélisation.
 
@@ -280,6 +328,8 @@ Les variables explicatives se répartissent en deux groupes, selon que l'utilisa
 | **Variables fixes** | Caractéristiques physiques apparentes | Non mobilisables pour conseiller une modification de la photographie |
 
 Seules les variables changeables font l'objet d'une restitution à l'utilisateur. Cette distinction est une convention de l'application : elle ne signifie pas que les variables changeables sont causales.
+
+**Une asymétrie de construction.** Le travail de découverte des labels n'a pas été mené avec la même profondeur des deux côtés : les variables changeables ont volontairement reçu un découpage plus fin, parce qu'elles sont les seules à produire une recommandation exploitable. Cette orientation, utile pour le produit, a une conséquence statistique : un bloc découpé en davantage de modalités a plus d'occasions de capter de la variance. Les parts de contribution attribuées aux deux groupes en sont affectées, et la part des variables fixes est très probablement sous-estimée. Le détail — perte d'information d'une caractéristique continue rendue binaire, estimations successives de la répartition — est documenté dans **[docs/statistical-interpretation.md](docs/statistical-interpretation.md#4-biais-de-granularité-et-représentation-des-variables)**.
 
 ---
 
@@ -538,6 +588,50 @@ supplémentaires ne compense pas la pénalité de complexité correspondante. Au
 chiffres restent, comme ceux de la V1, des métriques calculées sur les données
 d'ajustement.
 
+### Évolution de l'architecture d'estimation — vers un modèle conjoint
+
+Le modèle décrit ci-dessus n'a pas été la première architecture essayée. Un
+premier schéma, **expérimental**, faisait appel à **deux Elastic Net successifs**,
+chacun réglé à $\alpha = 0,5$ : un premier modèle ajusté sur les seules variables
+fixes, puis un second ajusté sur les variables changeables **pour la cible
+résiduelle**, c'est-à-dire l'écart entre les notes humaines et les prédictions du
+premier modèle. Le code historique de cette expérimentation documente **34 variables
+catégorielles** dans la première liste et **61 variables d'entrée** dans la version
+finale, avant encodage one-hot.
+
+Cette architecture a été abandonnée au profit d'une **estimation conjointe** : un
+seul modèle pénalisé sur l'ensemble des variables encodées, avec $\alpha = 0,055$.
+La raison est méthodologique. Une résidualisation fait apprendre le second étage
+sur une grandeur **estimée** et non observée ; elle lui transmet l'erreur du
+premier modèle ; et, les variables fixes et changeables étant corrélées, le premier
+étage capte une part de l'effet que le second aurait dû mesurer. La distinction
+fixes / changeables a été conservée, mais comme **couche de restitution produit**
+et non comme frontière d'estimation.
+
+**Aucun résultat comparatif n'est publié** entre les deux architectures : les
+sorties de la version séquentielle ne sont pas diffusables. Le principe de la
+résidualisation, les différences entre estimation séquentielle et conjointe et les
+limites de la première sont détaillés dans
+**[docs/model-development.md](docs/model-development.md)**, accompagné d'un schéma
+de comparaison.
+
+### Modèles spécialisés — segmentation exploratoire du panel
+
+Quatre modèles supplémentaires ont été ajustés sur des sous-populations du même
+panel de 50 évaluatrices — deux groupes d'origine familiale (17 et 16
+participantes) et deux bandes d'âge (22–27 et 35–45 ans) — pour explorer
+l'**hétérogénéité des préférences** et la faisabilité d'une personnalisation du
+modèle. Ces modèles **n'ont pas été déployés en production** et leurs écarts de
+coefficients n'ont fait l'objet d'**aucun test de significativité**.
+
+La méthode de constitution des groupes d'âge mérite d'être retenue : la médiane
+d'âge du panel est de 29 ans, mais un découpage à la médiane aurait séparé des
+femmes d'un an d'écart tout en regroupant des femmes de 20 et 28 ans dans la même
+classe. Deux bandes contrastées, séparées par un intervalle non attribué, ont été
+préférées — au prix d'effectifs réduits et d'une incertitude accrue. Le détail
+méthodologique, les lectures exploratoires et les limites propres à ce travail sont
+dans **[docs/statistical-segmentation.md](docs/statistical-segmentation.md)**.
+
 ---
 
 ## 9. Ajustement des coefficients selon les effectifs
@@ -595,6 +689,40 @@ Le graphique présente des **exemples de coefficients applicatifs ajustés**, c'
 
 **Publication des coefficients.** La table complète des coefficients est une information propriétaire et n'est pas publiée dans ce dépôt. Le graphique ci-dessus en montre six exemples, choisis pour illustrer la lecture d'une contribution et de son effectif ; il ne prétend pas à l'exhaustivité et ne doit pas être lu comme un classement des variables les plus influentes.
 
+### Importance individuelle et importance cumulée des caractéristiques
+
+L'effectif affiché à côté de chaque barre du graphique ci-dessus n'est pas un
+ornement : il change la lecture du coefficient. Trois grandeurs interviennent.
+
+| Grandeur | Notation | Question posée |
+|---|---|---|
+| **Coefficient individuel** | $\beta_j$ | de quoi la note bouge quand ce label apparaît |
+| **Fréquence du label** | $n_j$ | combien de photographies du corpus portent ce label |
+| **Importance cumulée** | $I_j = \lvert \beta_j \rvert \times n_j$ | combien de poids total ce label représente dans le corpus |
+
+Deux labels suffisent à montrer que l'ordre des coefficients n'est pas l'ordre des
+poids observés :
+
+| Label | $\beta_j$ | $n_j$ | $I_j$ |
+|---|---:|---:|---:|
+| Indice de profession de pilote | 0,6864 | 2 | **1,37** |
+| Sourire avec les dents | 0,1379 | 92 | **12,69** |
+
+Le premier porte un coefficient **cinq fois plus élevé** que le second et un poids
+cumulé **neuf fois plus faible**, parce que deux photographies seulement le
+présentent. Un trait fréquent à effet modéré peut donc l'emporter, en pratique, sur
+un trait rare à effet fort — c'est ce qui a servi à hiérarchiser les
+recommandations produites par l'application.
+
+> **Indicateur descriptif.** $I_j$ n'est **pas** une décomposition formelle de la
+> variance expliquée : les $I_j$ ne s'additionnent pas pour reconstituer la variance
+> de la cible, les variables étant corrélées entre elles. Il mesure un poids observé
+> dans un corpus donné, et ce poids dépend du corpus.
+
+La méthode complète, les cinq exemples chiffrés et les quatre réserves d'usage sont
+détaillés dans
+**[docs/statistical-interpretation.md](docs/statistical-interpretation.md#3-importance-individuelle-et-importance-cumulée-des-caractéristiques)**.
+
 ---
 
 ## 11. Architecture du système et scoring applicatif
@@ -649,6 +777,14 @@ L'échelle courte relève d'une **intention de conception** : cinq boutons plut�
 L'échelle de 1 à 10 a été retenue pour le produit pour les mêmes raisons de conception : elle est plus familière pour un utilisateur final, et sa granularité rend les écarts entre photographies plus lisibles. Les sorties du modèle sont donc **reportées sur cette échelle de 1 à 10** pour l'affichage.
 
 Ces motivations décrivent la logique des interfaces. Elles n'ont fait l'objet d'aucune mesure expérimentale dans ce projet et ne constituent pas des résultats.
+
+**Une troisième échelle, analytique.** Pour l'analyse des résultats, les rapports internes ramènent les notes sur une échelle partant de 0, car la plateforme de collecte imposait un plancher à 1 : ce point gratuit gonfle mécaniquement toute moyenne. La transformation est affine,
+
+$$y_{\text{trans}} = \frac{y - 1}{4} \times 5$$
+
+et la moyenne globale de **2,67 / 5** devient ainsi **2,09 / 5** — soit $(2{,}67 - 1) / 4 \times 5 = 2{,}0875$. Ce **ratio de position** de 1,67 point sur 4 possibles, que les rapports nomment « percentile », n'est **pas un percentile statistique** : il ne compare aucune photographie à une distribution d'observations.
+
+Ce traitement concerne la **lecture des notes humaines**. Il ne doit être confondu **ni** avec le centrage des notes moyennes évoqué en [section 4](#4-collecte-des-données-et-contrôle-qualité), dont la formule n'est pas disponible, **ni** avec la transformation finale du score applicatif sur 10, dont la formule complète n'est pas publiée. Le détail est documenté dans **[docs/statistical-interpretation.md](docs/statistical-interpretation.md#1-trois-opérations-trois-objets-distincts)**.
 
 > **Ce qui reste inchangé.** La modélisation repose intégralement sur les évaluations humaines d'origine, recueillies de 1 à 5. Le passage à 1 à 10 intervient **après** l'estimation, dans la restitution produit : c'est une mise en forme de la sortie, et non une transformation de la variable cible ou des données d'entraînement. La formule exacte de ce report relève de l'implémentation et n'est pas documentée ici ; elle ne doit pas être confondue avec le facteur 5 appliqué aux coefficients applicatifs ([section 9](#9-ajustement-des-coefficients-selon-les-effectifs)).
 
@@ -734,7 +870,7 @@ La répartition des rôles entre la cofondation, le pilotage data et le dévelop
 
 Le dépôt contient une démonstration entièrement exécutable des choix méthodologiques décrits dans ce document : **[examples/elastic_net_demo.R](examples/elastic_net_demo.R)**, documentée dans **[examples/README.md](examples/README.md)**.
 
-**Ce qu'elle fait.** Elle génère 500 photographies fictives décrites par neuf familles de variables catégorielles, en fait l'analyse exploratoire, les encode en variables indicatrices avec des références explicites et des termes d'interaction, entraîne un Elastic Net avec la configuration documentée en [section 8](#8-modélisation-statistique--elastic-net) — $\alpha = 0,055$, validation croisée 10 folds, `lambda.min.ratio = 1e-5`, `nlambda = 300`, sélection `lambda.min` — puis l'évalue sur 100 photographies de test que le modèle n'a jamais vues, contre une référence naïve. Elle se termine par la décomposition numérique complète d'une prédiction, vérifiée contre `predict()`.
+**Ce qu'elle fait.** Elle génère 500 photographies fictives décrites par neuf familles de variables catégorielles, en fait l'analyse exploratoire, les encode en variables indicatrices avec des références explicites et des termes d'interaction, entraîne un Elastic Net avec la configuration documentée en [section 8](#8-modélisation-statistique--elastic-net) — $\alpha = 0,055$, validation croisée 10 folds, `lambda.min.ratio = 1e-5`, `nlambda = 300$, sélection `lambda.min` — puis l'évalue sur 100 photographies de test que le modèle n'a jamais vues, contre une référence naïve. Elle vérifie le protocole de séparation par une série d'assertions exécutées à l'exécution, et se termine par la décomposition numérique complète d'une prédiction, contrôlée contre `predict()`.
 
 **Ce qu'elle n'est pas.** Les données sont synthétiques. Les constantes qui fabriquent la cible sont arbitraires : ce ne sont pas les coefficients du modèle magneticAI. **Les résultats de la démonstration sont indépendants des résultats historiques de magneticAI** — ils ne les reproduisent pas, ne les remplacent pas et ne s'y comparent pas, puisque les métriques de la [section 8](#8-modélisation-statistique--elastic-net) sont calculées sur les données d'ajustement tandis que celles de la démonstration sont mesurées sur un jeu de test indépendant.
 
@@ -742,7 +878,7 @@ Le dépôt contient une démonstration entièrement exécutable des choix métho
 
 ### Exécution
 
-Dépendances : R (3.6 ou supérieur) et le package `glmnet`. Les cinq figures sont produites avec les fonctions graphiques de base de R, sans autre dépendance.
+Dépendances : R (3.6 ou supérieur) et le package `glmnet`. Les six figures sont produites avec les fonctions graphiques de base de R, sans autre dépendance.
 
 ```sh
 Rscript examples/elastic_net_demo.R
@@ -765,6 +901,27 @@ Exécutée sous R 3.6.1 avec glmnet 4.1.8, sur 53 variables indicatrices issues 
 | Référence naïve, RMSE test | 0,6751 | moyenne du jeu d'entraînement |
 | Coefficients non nuls / mis à zéro | 49 / 4 | sur 53 variables |
 
-L'ordre des trois RMSE — ajustement, validation croisée, test — est celui attendu : la performance mesurée se dégrade à mesure que l'on s'éloigne des données vues, et c'est la colonne « hors échantillon » qui a valeur de généralisation. La démonstration réduit le RMSE de test de 37,9 % par rapport à la moyenne des notes d'entraînement.
+**Sur l'absence de fuite de données.** L'ordre des trois RMSE — ajustement, validation croisée, test — **n'est pas une preuve** d'un protocole sain. Un ordre conforme à l'attente se retrouve aussi dans des protocoles qui fuient, et un protocole correct peut produire un ordre désordonné par simple hasard d'échantillonnage. L'absence de contamination s'établit par construction, puis se vérifie dans le code : le script exécute dix assertions, et l'exécution échoue si l'une d'elles échoue — jeux disjoints et exhaustifs, niveaux de facteurs figés sur l'entraînement seul, validation croisée appelée sur `X_train`/`y_train`, `lambda.min` lu sur la courbe croisée interne, schéma de colonnes identique, indicatrices 0/1, cible absente des variables explicatives, et chaque colonne dérivable des seuls labels. Le détail figure dans [examples/README.md](examples/README.md#ce-que-le-script-met-en-œuvre).
+
+**Prédictions non bornées.** Une régression linéaire ne garantit pas que ses prédictions restent dans le support de la cible : deux prédictions de test dépassent 5 sur l'échelle de 1 à 5, la plus haute atteignant 5,18. Les métriques du tableau ci-dessus sont celles du modèle **brut**. Une démonstration secondaire, présentée à part, applique `pmin(5, pmax(1, .))` et en donne les effets ; l'écrêtage est une **option de présentation**, pas une étape d'estimation, et ne reproduit aucune transformation propriétaire de magneticAI. Les métriques principales n'ont pas été remplacées.
+
+**Figures publiées.** Sur les six figures produites par l'exécution, trois sont versionnées dans `examples/figures/` et affichées dans [examples/README.md](examples/README.md#trois-figures-de-la-démonstration) : la courbe de validation croisée, le chemin de régularisation avec le nombre de coefficients non nuls, et la décomposition d'une prédiction. Un recruteur peut donc consulter ces résultats sans installer R. Les six figures restent régénérables en local dans `examples/output/`, répertoire non versionné.
+
+La démonstration réduit le RMSE de test de **37,9 %** par rapport à la moyenne des notes d'entraînement.
+
+---
+
+## 16. Documentation statistique approfondie
+
+Les développements méthodologiques qui ne relèvent pas de la présentation synthétique du projet sont regroupés dans trois documents. Chacun se lit indépendamment.
+
+| Document | Contenu | À consulter pour |
+|---|---|---|
+| **[docs/model-development.md](docs/model-development.md)** | Évolution de l'architecture d'estimation : deux Elastic Net séquentiels, résidualisation, passage à l'estimation conjointe, limites de la première approche, schéma de comparaison | comprendre pourquoi le modèle retenu est **un** modèle et non deux |
+| **[docs/statistical-interpretation.md](docs/statistical-interpretation.md)** | Trois opérations d'échelle (normalisation 1–5 → 0–5, centrage non publié, score sur 10), variations relatives $\beta_j / \beta_0$, importance individuelle et cumulée $\lvert \beta_j \rvert \times n_j$, biais de granularité | lire un coefficient sans lui faire dire ce qu'il ne dit pas |
+| **[docs/statistical-segmentation.md](docs/statistical-segmentation.md)** | Quatre modèles spécialisés, constitution des groupes d'âge, lectures exploratoires, limites, et trois voies méthodologiques alternatives | évaluer ce qu'une segmentation de panel peut et ne peut pas établir |
+
+Ces documents ne publient ni les rapports originaux, ni les données individuelles, ni le code historique, ni la table complète des coefficients. Ils prolongent les sections [2](#2-problématique-scientifique), [4](#4-collecte-des-données-et-contrôle-qualité), [5](#5-découverte-et-construction-des-labels--feature-engineering), [8](#8-modélisation-statistique--elastic-net), [9](#9-ajustement-des-coefficients-selon-les-effectifs), [10](#10-résultats-statistiques-et-interprétabilité) et [12](#12-présentation-des-applications).
+
 
 Le tableau complet, la décomposition de prédiction et les limites figurent dans [examples/README.md](examples/README.md).

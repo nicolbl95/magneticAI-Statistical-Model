@@ -19,7 +19,7 @@
 #       lambda.min.ratio = 1e-5, nlambda = 300, sélection lambda.min ;
 #    5. évaluation hors échantillon sur un jeu de test de 100 photographies
 #       que le modèle n'a jamais vues, avec une référence naïve en
-#       comparaison ;
+#       comparaison, et vérifications du protocole de séparation ;
 #    6. interprétabilité : lecture des coefficients et décomposition
 #       numérique complète d'une prédiction.
 #
@@ -654,7 +654,7 @@ abline(v = 0, col = encre, lwd = 2)
 invisible(dev.off())
 
 # -----------------------------------------------------------------------------
-# 5. ENTRAÎNEMENT — ELASTIC NET
+# 5. ENTRAÎNEMENT — ELASTIC NET, VÉRIFICATIONS DU PROTOCOLE, ÉVALUATION
 # -----------------------------------------------------------------------------
 # Configuration strictement limitée au jeu d'entraînement. La validation
 # croisée interne à cv.glmnet découpe X_train/y_train en 10 folds ; le jeu de
@@ -731,7 +731,99 @@ cat(sprintf("lambda.1se           : %.6f  (diagnostic secondaire)\n", resultats$
 cat(sprintf("coefficients non nuls : %d sur %d | mis à zéro : %d\n",
             n_non_nuls, length(beta), n_nuls))
 
-cat("\n=== 5. ÉVALUATION ===\n")
+# --- Vérifications du protocole ----------------------------------------------
+#
+# L'absence de fuite de données ne SE LIT PAS sur les résultats. Un ordre de RMSE
+# (ajustement < validation croisée < test) est ce que produit en général un
+# protocole sain, mais il n'en est pas la preuve : un protocole fautif peut très
+# bien donner des courbes bien ordonnées, et un protocole correct peut donner des
+# courbes désordonnées par simple hasard d'échantillonnage. La preuve est du côté
+# du protocole et du code, donc elle se vérifie là, pas dans les métriques.
+#
+# Chaque ligne ci-dessous est une assertion : si la condition échoue, le script
+# s'arrête. Aucune de ces vérifications ne consomme de nombre aléatoire, elles ne
+# déplacent donc pas la graine et ne modifient aucun résultat.
+
+verifier <- function(libelle, condition) {
+  if (!isTRUE(condition)) stop(paste("VERIFICATION ECHOUÉE —", libelle))
+  cat(sprintf("  OK    %s\n", libelle))
+}
+
+cat("\n=== 5. VÉRIFICATIONS DU PROTOCOLE (aucune fuite de données) ===\n")
+
+# 1. Séparation entraînement / test effectuée AVANT toute transformation apprise
+#    des données : les jeux sont disjoints, et les niveaux de facteurs utilisés
+#    pour encoder viennent du seul jeu d'entraînement.
+verifier("jeux disjoints et exhaustifs (aucune photographie dans les deux)",
+         !any(train$id %in% test$id) && nrow(train) + nrow(test) == n_photos)
+verifier("niveaux de facteurs figés à partir de l'entraînement seul",
+         all(vapply(familles, function(f)
+           all(as.character(test[[f]]) %in% levels(train_e[[f]])), logical(1))))
+
+# 2. Validation croisée strictement interne au jeu d'entraînement : l'appel
+#    enregistré par cv.glmnet ne porte que sur X_train/y_train, et nulle part le
+#    jeu de test n'y apparaît.
+appel_cv <- paste(deparse(fit$call), collapse = " ")
+verifier(sprintf("validation croisée à %d folds sur les %d lignes d'entraînement seul",
+                 nfolds, nrow(X_train)),
+         grepl("X_train", appel_cv) && grepl("y_train", appel_cv) &&
+           !grepl("X_test", appel_cv) && !grepl("y_test", appel_cv))
+
+# 3. Aucun hyperparamètre choisi à partir du jeu de test : lambda.min est
+#    l'argument de la grille qui minimise une erreur calculée sur les folds
+#    d'entraînement, et la grille elle-même est issue du seul entraînement.
+verifier("lambda.min = argument minimisant la courbe de validation croisée interne",
+         identical(as.numeric(fit$lambda.min), as.numeric(fit$lambda[which.min(fit$cvm)])))
+verifier("courbe croisée et grille de meme longueur (aucun point de test)",
+         length(fit$cvm) == length(fit$lambda) && length(fit$nzero) == length(fit$lambda))
+
+# 4. Encodage cohérent des deux côtés : même schéma de colonnes, même ordre,
+#    valeurs indicatrices.
+verifier("schéma de colonnes identique entre entraînement et test",
+         identical(colnames(X_train), colnames(X_test)))
+verifier("toutes les colonnes sont des indicatrices 0/1",
+         all(X_train %in% c(0, 1)) && all(X_test %in% c(0, 1)))
+
+# 5. Aucune contamination de la variable cible : ni la note moyenne, ni le
+#    nombre d'évaluations n'entrent dans la matrice de variables.
+verifier("la cible et l'effectif d'évaluations sont absents des variables explicatives",
+         !any(c("note", "n_evals") %in% colnames(X_train)))
+
+# 6. Aucune variable construite à partir des notes : toute colonne explicative
+#    est soit une modalité d'une des neuf familles de labels, soit l'une des deux
+#    interactions entre labels déclarées en tête de la formule.
+autorisees <- c(familles, "iat_selfie_serre", "iat_portrait_studio")
+hors_perimetre <- colnames(X_train)[
+  !vapply(colnames(X_train), function(nm) any(startsWith(nm, autorisees)), logical(1))]
+verifier("toutes les variables explicatives dérivent des seuls labels",
+         length(hors_perimetre) == 0)
+verifier("les deux interactions sont reproductibles à partir des labels seuls",
+         all(X_train[, "iat_selfie_serre"] ==
+             as.numeric(train$type_photo == "selfie" & train$cadrage == "tres_serre")) &&
+           all(X_train[, "iat_portrait_studio"] ==
+               as.numeric(train$type_photo == "portrait_pro" & train$eclairage == "studio")))
+
+# Le point 6 mérite une précision : la cible de cette démonstration EST construite
+# à partir des notes, puisqu'elle en est la moyenne. C'est son rôle. Ce qui ne
+# doit pas l'être, ce sont les variables explicatives — et c'est ce que les deux
+# dernières assertions contrôlent.
+
+# --- Prédictions brutes et bornées -------------------------------------------
+#
+# Une régression linéaire ne contraint pas ses sorties à l'intervalle de la
+# variable cible : rien n'empêche une prédiction de descendre sous 1 ou de monter
+# au-dessus de 5. Les métriques principales de la démonstration restent donc
+# calculées sur les prédictions BRUTES. Le bornage ci-dessous est une
+# démonstration secondaire, présentée à part, et non une correction du modèle :
+# il ne remplace aucun chiffre principal.
+#
+# Ce bornage n'a pas non plus de lien avec la transformation qui produit le score
+# affiché dans l'application magneticAI : cette transformation n'est pas publiée,
+# et aucune équivalence n'est affirmée ici.
+pred_test_borne <- pmin(5, pmax(1, pred_test))
+n_ecretes <- sum(pred_test < 1) + sum(pred_test > 5)
+
+cat("\n=== 6. ÉVALUATION ===\n")
 cat(sprintf("  RMSE ajustement (train)          : %.4f\n", resultats$rmse_train))
 cat(sprintf("  RMSE validation croisée (train)  : %.4f\n", resultats$rmse_cv))
 cat(sprintf("  RMSE test (hors échantillon)     : %.4f\n", resultats$rmse_test))
@@ -742,7 +834,8 @@ cat(sprintf("  Référence naïve, RMSE test       : %.4f\n", resultats$rmse_nai
 cat(sprintf("  lambda.1se, RMSE test            : %.4f\n", resultats$rmse_1se))
 cat(sprintf("  Réduction du RMSE test vs naïf   : %.1f %%\n",
             (1 - resultats$rmse_test / resultats$rmse_naif) * 100))
-# Un modèle linéaire sur une moyenne de notes n'est pas borné à l'intervalle
+# Plage des prédictions : le point de départ de la démonstration secondaire qui
+# suit. Un modèle linéaire sur une moyenne de notes n'est pas borné à l'intervalle
 # 1–5 : rien n'empêche une prédiction de sortir du support observé. C'est une
 # limite connue de la régression linéaire sur une cible agrégée, pas un bug.
 cat(sprintf("  plage des prédictions sur le test : %.2f à %.2f (cible observée : %.2f à %.2f)\n",
@@ -754,19 +847,40 @@ cat(sprintf("  %-34s  RMSE %.4f | MAE %.4f | R2 %.4f\n",
 cat(sprintf("  %-34s  RMSE %.4f | MAE %.4f | R2 %.4f\n",
             mesures$approche[2], mesures$RMSE_test[2], mesures$MAE_test[2], mesures$R2_test[2]))
 
-# Figure 3 — chemin de régularisation
+# --- Démonstration secondaire : prédictions bornées -------------------------
 #
-# Volet gauche : courbe de validation croisée, dessinée à la main pour garder
-# la maîtrise des couleurs et des annotations. La courbe est tracée en
-# coordonnées log(lambda), avec les barres d'erreur +/- 1 écart-type de
-# l'erreur croisée. Les deux verticales marquent lambda.min (retenu) et
-# lambda.1se (diagnostic).
+# Les chiffres ci-dessus restent la référence de la démonstration : ils mesurent
+# le modèle tel qu'il est estimé. Le bornage est présenté séparément, parce qu'il
+# répond à une question différente — que fait-on des sorties hors de l'intervalle
+# de la cible ? — et parce qu'un indicateur obtenu après écrêtage ne caractérise
+# plus le même estimateur.
+rmse_borne <- rmse(y_test, pred_test_borne)
+mae_borne  <- mae(y_test, pred_test_borne)
+r2_borne   <- r2(y_test, pred_test_borne)
+
+cat("\nDémonstration secondaire — mêmes prédictions écrêtées dans [1, 5] :\n")
+cat(sprintf("  sous 1 : %d | au-dessus de 5 : %d | soit %d sur %d (%.1f %%)\n",
+            sum(pred_test < 1), sum(pred_test > 5), n_ecretes, length(pred_test),
+            100 * n_ecretes / length(pred_test)))
+cat(sprintf("  Elastic Net brut (lambda.min)     RMSE %.4f | MAE %.4f | R2 %.4f\n",
+            resultats$rmse_test, resultats$mae_test, resultats$r2_test))
+cat(sprintf("  Elastic Net borné  [1, 5]         RMSE %.4f | MAE %.4f | R2 %.4f\n",
+            rmse_borne, mae_borne, r2_borne))
+cat(sprintf("  écart de RMSE entre brut et borné : %+.4f\n", rmse_borne - resultats$rmse_test))
+cat("  Les métriques principales de cette démonstration restent celles du modèle\n")
+cat("  brut. L'écrêtage est une option de présentation, pas une étape d'estimation.\n")
+
+# Figure 3 — courbe de validation croisée
 #
-# Volet droit : évolution de chaque coefficient le long de la grille de lambda.
-# On y voit la pénalité L1 annuler certaines trajectoires avant les autres.
-png(file.path(dossier_sortie, "03_regularisation.png"), width = 1500, height = 800, res = 110)
+# Dessinée à la main plutôt qu'avec plot.cv.glmnet, pour garder la maîtrise des
+# couleurs et des annotations. La courbe est tracée en coordonnées log(lambda),
+# avec les barres d'erreur +/- 1 écart-type de l'erreur croisée. Les deux
+# verticales marquent lambda.min (retenu) et lambda.1se (diagnostic).
+#
+# Cette figure montre la sélection de l'hyperparamètre, pas une performance : la
+# courbe est calculée sur le seul jeu d'entraînement, le test n'y apparaît pas.
+png(file.path(dossier_sortie, "03_validation.png"), width = 1100, height = 760, res = 110)
 cadre()
-par(mfrow = c(1, 2))
 
 lx <- log(fit$lambda)
 plot(lx, fit$cvm, type = "n", xlab = "Log(lambda)", ylab = "RMSE croisée",
@@ -781,14 +895,38 @@ text(log(resultats$lambda_min), par("usr")[3] + 0.02 * diff(par("usr")[3:4]),
      " lambda.min", col = encre, cex = 0.8, adj = c(0, 0))
 text(log(resultats$lambda_1se), par("usr")[3] + 0.02 * diff(par("usr")[3:4]),
      " lambda.1se", col = gris, cex = 0.8, adj = c(0, 0))
+invisible(dev.off())
+
+# Figure 4 — chemin de régularisation
+#
+# Volet gauche : évolution de chaque coefficient le long de la grille de lambda.
+# On y voit la pénalité L1 annuler certaines trajectoires avant les autres.
+#
+# Volet droit : lecture agrégée du même chemin, le nombre de coefficients non
+# nuls. C'est la courbe qui montre ce que la pénalisation fait de la richesse
+# informationnelle du modèle — la même tension que décrit la section 8 du README.
+png(file.path(dossier_sortie, "04_chemin.png"), width = 1500, height = 800, res = 110)
+cadre()
+par(mfrow = c(1, 2))
 
 plot(fit$glmnet.fit, xvar = "lambda", label = FALSE, col = adjustcolor(or, alpha.f = 0.55),
      main = "Trajectoire des coefficients selon lambda")
 abline(v = log(resultats$lambda_min), col = encre, lty = 2, lwd = 2)
+
+n_chemin <- colSums(fit$glmnet.fit$beta != 0)
+plot(lx, n_chemin, type = "l", lwd = 2.5, col = or, xlab = "Log(lambda)",
+     ylab = "Coefficients non nuls", xlim = range(lx),
+     main = "Richesse du modèle le long de la pénalité")
+points(log(resultats$lambda_min), n_non_nuls, pch = 17, col = encre, cex = 1.6)
+segments(log(resultats$lambda_min), n_non_nuls, log(resultats$lambda_min), n_non_nuls - 12,
+         col = encre, lty = 3)
+text(log(resultats$lambda_min), n_non_nuls - 13,
+     sprintf("  %d coefficients non nuls à lambda.min", n_non_nuls),
+     col = encre, cex = 0.8, adj = c(0, 1))
 invisible(dev.off())
 
-# Figure 4 — performance, ajustement contre hors échantillon
-png(file.path(dossier_sortie, "04_performance.png"), width = 1400, height = 780, res = 110)
+# Figure 5 — performance, ajustement contre hors échantillon
+png(file.path(dossier_sortie, "05_performance.png"), width = 1400, height = 780, res = 110)
 cadre()
 par(mfrow = c(1, 2))
 plot(y_train, pred_train, pch = 1, col = gris, cex = 0.9, xlab = "Note observée",
@@ -810,7 +948,7 @@ text(max(pred_test), 0.85 * resultats$rmse_test, "+/- 1 RMSE", col = gris, cex =
 invisible(dev.off())
 
 # -----------------------------------------------------------------------------
-# 6. INTERPRÉTABILITÉ
+# 7. INTERPRÉTABILITÉ
 # -----------------------------------------------------------------------------
 # Un coefficient se lit comme un écart à la modalité de référence, toutes
 # choses égales par ailleurs DANS LE MODÈLE. Il décrit une association dans
@@ -819,7 +957,7 @@ invisible(dev.off())
 
 coeff_tries <- sort(beta, decreasing = TRUE)
 
-cat("\n=== 6. INTERPRÉTABILITÉ ===\n")
+cat("\n=== 7. INTERPRÉTABILITÉ ===\n")
 cat("Dix contributions positives les plus fortes :\n")
 for (nom in names(head(coeff_tries, 10))) {
   cat(sprintf("  %+.4f  %s\n", coeff_tries[[nom]], nom))
@@ -871,7 +1009,7 @@ cat(sprintf("  écart absolu              : %.2e\n", ecart))
 stopifnot(ecart < 1e-8)
 cat("  VERIFICATION : la décomposition reproduit predict() -> OK\n")
 
-# Figure 5 — lecture des coefficients et décomposition d'une prédiction
+# Figure 6 — lecture des coefficients et décomposition d'une prédiction
 #
 # Panneau haut : les coefficients extrêmes. Un coefficient positif ne signifie
 # pas « bonne photographie », il signifie « écart positif par rapport à la
@@ -880,7 +1018,7 @@ cat("  VERIFICATION : la décomposition reproduit predict() -> OK\n")
 # Panneau bas : la prédiction d'une seule photographie, décomposée en sa
 # constante puis en la contribution de chaque variable active. La somme de
 # toutes les barres reproduit predict() (vérifié numériquement plus haut).
-png(file.path(dossier_sortie, "05_interpretation.png"), width = 1400, height = 1450, res = 110)
+png(file.path(dossier_sortie, "06_interpretation.png"), width = 1400, height = 1450, res = 110)
 cadre()
 par(mfrow = c(2, 1), mar = c(4.6, 13, 2.6, 1.2))
 
@@ -904,9 +1042,9 @@ abline(v = 0, col = encre, lwd = 2)
 invisible(dev.off())
 
 # -----------------------------------------------------------------------------
-# 7. RAPPEL DE PORTÉE
+# 8. RAPPEL DE PORTÉE
 # -----------------------------------------------------------------------------
-cat("\n=== 7. PORTÉE DE CES RÉSULTATS ===\n")
+cat("\n=== 8. PORTÉE DE CES RÉSULTATS ===\n")
 cat("Données : 100 % synthétiques, générées par ce script.\n")
 cat("Coefficients de génération : constantes arbitraires, sans rapport avec la\n")
 cat("  table propriétaire des coefficients du modèle magneticAI.\n")
