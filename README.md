@@ -51,6 +51,7 @@ magneticAI traite un problème pour lequel aucun jeu de données de variables n'
 12. [Présentation des applications](#12-présentation-des-applications)
 13. [Limites scientifiques et perspectives d'amélioration](#13-limites-scientifiques-et-perspectives-damélioration)
 14. [Contributions personnelles et compétences techniques](#14-contributions-personnelles-et-compétences-techniques)
+15. [Démonstration reproductible en R](#15-démonstration-reproductible-en-r)
 
 ---
 
@@ -60,7 +61,7 @@ magneticAI est une application d'analyse et de notation des photographies de pro
 
 Séparer la description de la photographie et la décision du score n'est pas une commodité d'implémentation : cette architecture découle directement de l'étude expérimentale présentée en [section 3](#3-étude-expérimentale--jugement-humain-et-llm).
 
-**Périmètre de ce dépôt.** Ce dépôt documente la conception scientifique et technique du projet. Il ne contient ni le code de production de l'application, ni les données individuelles, ni l'intégralité des coefficients du modèle, ni les documents internes. Les scripts qui seraient ajoutés dans `examples/` seraient des démonstrations reproductibles écrites pour ce dépôt, et non le code original de l'application.
+**Périmètre de ce dépôt.** Ce dépôt documente la conception scientifique et technique du projet. Il ne contient ni le code de production de l'application, ni les données individuelles, ni l'intégralité des coefficients du modèle, ni les documents internes. Le script `examples/elastic_net_demo.R` est une démonstration reproductible écrite pour ce dépôt, à partir de données synthétiques : ce n'est pas le code original de l'application.
 
 ### Structure du dépôt
 
@@ -89,7 +90,9 @@ magneticAI-Statistical-Model/
 │       ├── model-final-metrics.png
 │       └── changeable-features.png
 ├── docs/                                # documentation technique détaillée
-└── examples/                            # démonstrations reproductibles
+└── examples/                            # démonstration reproductible en R
+    ├── elastic_net_demo.R               # script exécutable, données synthétiques
+    └── README.md                        # mode d'emploi et résultats de la démonstration
 ```
 
 ---
@@ -188,6 +191,34 @@ Cette distinction est essentielle pour lire les chiffres :
 Les évaluations ont fait l'objet d'un **contrôle qualité**, puis ont été agrégées en une note moyenne par photographie. Aucun taux d'exclusion n'est avancé ici.
 
 À titre de repère, le rapport 19 516 / 500 correspond à une moyenne arithmétique d'environ 39 évaluations par photographie. Il s'agit d'un calcul dérivé, qui ne présume pas d'un plan de collecte équilibré entre photographies.
+
+### Un plan de collecte incomplet
+
+Les 50 évaluatrices recrutées n'ont pas toutes noté les 500 photographies. Le volume collecté se lit par rapport à ce qu'aurait produit un plan exhaustif :
+
+| Repère | Calcul | Valeur |
+|---|---|---|
+| Maximum théorique | 50 évaluatrices × 500 photographies | 25 000 évaluations |
+| Évaluations collectées | — | 19 516 |
+| Part du maximum théorique | 19 516 / 25 000 | 78,06 % |
+| Évaluations par photographie | 19 516 / 500 | ≈ 39 en moyenne |
+| Photographies par évaluatrice | 19 516 / 50 | ≈ 390 en moyenne |
+
+Les trois dernières lignes sont des **calculs dérivés** des trois effectifs
+documentés, et non des constantes de conception : elles ne décrivent pas un plan
+d'expérience équilibré.
+
+Le dispositif relève donc d'un **plan de collecte incomplet**. Chaque
+photographie a été soumise à un nombre d'évaluations qui lui est propre, et ce
+nombre varie d'une photographie à l'autre. Le modèle n'est pas ajusté sur les
+19 516 évaluations individuelles, mais sur les 500 notes moyennes, chacune
+calculée sur son propre effectif d'évaluations.
+
+Les 5 484 évaluations manquantes (25 000 − 19 516) correspondent à des
+**combinaisons évaluatrice–photographie qui n'ont pas été soumises**. Elles ne
+sont pas des évaluations rejetées par le contrôle qualité : celui-ci porte sur
+les 19 516 évaluations effectivement collectées, dont aucun taux d'exclusion
+n'est publié dans ce dépôt.
 
 L'échelle de 1 à 5 est celle de la **collecte**. L'application, elle, affiche les scores sur une échelle de 1 à 10 ; la [section 12](#12-présentation-des-applications) explique ce choix et son articulation avec la modélisation.
 
@@ -335,6 +366,8 @@ Ces graphiques décrivent la répartition des photographies. Ils ne décrivent p
 
 Le modèle officiel de l'application est une **régression Elastic Net** estimée sous **R** avec la bibliothèque **glmnet**. Il prédit la note moyenne d'une photographie à partir de ses labels.
 
+Les chiffres documentés dans cette section sont ceux du modèle qui a produit les coefficients de la **première version de l'application** : la référence **V1 de production**. Une évolution expérimentale ultérieure, la **V2**, est présentée en fin de section ; elle n'a pas été déployée.
+
 ### Fonction objectif
 
 L'Elastic Net minimise la somme des carrés des résidus, pénalisée par une combinaison des normes L1 et L2 des coefficients :
@@ -387,7 +420,7 @@ model_single <- cv.glmnet(
 lambda_best <- model_single$lambda.min
 ```
 
-> **Illustration, non programme autonome.** Cet extrait documente la configuration d'entraînement du modèle de production. Il ne permet pas, seul, de reproduire le modèle : il suppose la matrice `X_all` et le vecteur `y` construits selon l'encodage décrit ci-dessus, ainsi que l'étape d'ajustement de la [section 9](#9-ajustement-des-coefficients-selon-les-effectifs).
+> **Illustration, non programme autonome.** Cet extrait documente la configuration d'entraînement du modèle de production. Il ne permet pas, seul, de reproduire le modèle : il suppose la matrice `X_all` et le vecteur `y` construits selon l'encodage décrit ci-dessus, ainsi que l'étape d'ajustement de la [section 9](#9-ajustement-des-coefficients-selon-les-effectifs). Une démonstration exécutable, bâtie sur des données synthétiques et la même configuration d'hyperparamètres, est proposée en [section 15](#15-démonstration-reproductible-en-r).
 
 ### Résultats du modèle de production
 
@@ -418,13 +451,92 @@ lambda_best <- model_single$lambda.min
 
 ![Synthèse des chiffres définitifs du modèle : R² 0,7339, R² ajusté 0,5514, RMSE 0,2988, 500 photographies, 344 variables candidates, 203 coefficients non nuls](assets/charts/model-final-metrics.png)
 
-Les deux tableaux précédents sont rassemblés dans ce visuel unique. La réserve de portée s'y applique sans changement, ainsi que celle sur le statut du R² ajusté.
+Les deux tableaux précédents sont rassemblés dans ce visuel unique. La réserve de portée s'y applique sans changement, ainsi que celle sur le statut du R² ajusté. Le visuel documente la référence V1 : les chiffres de l'expérimentation V2 n'y figurent pas.
 
 ### Sélection des variables
 
 Sur 344 variables candidates, la régularisation conserve 203 coefficients non nuls et met 141 coefficients à zéro. La mise à zéro d'un coefficient signifie que la variable n'apporte pas de contribution propre, compte tenu des autres variables du modèle — et non qu'elle est dépourvue de lien avec la note.
 
 Ces deux effectifs figurent déjà dans le visuel de synthèse ci-dessus. Le graphique qui les détaille en pourcentages est conservé dans le dépôt sous `assets/charts/variable-selection.svg`, sans être affiché une seconde fois.
+
+### Arbitrage entre performance et richesse informationnelle
+
+Le développement du modèle a poursuivi deux objectifs complémentaires.
+
+| Objectif | Ce qu'il apporte |
+|---|---|
+| Réduire le RMSE, maximiser le R² et le R² ajusté | des notes moyennes mieux prédites |
+| Conserver un nombre substantiel de coefficients non nuls | davantage de caractéristiques visuelles couvertes, donc plus de retours possibles dans l'application |
+
+Dans le contexte d'un produit lancé en version minimale, la finalité n'était pas
+uniquement la performance prédictive : il fallait aussi une **diversité
+suffisante de recommandations**. Un modèle très parcimonieux aurait été plus
+simple à lire, mais il n'aurait pu formuler qu'un nombre limité de conseils
+différents.
+
+Le choix de $\alpha = 0,055$ répond en partie à cette exigence. Une valeur
+proche de 0 place la pénalisation du côté de Ridge, qui réduit les coefficients
+sans les annuler ; la composante L1, de poids faible, continue de mettre à zéro
+les variables les plus faibles, mais laisse subsister un large effectif de
+coefficients.
+
+Cette démarche doit être nommée pour ce qu'elle est : une **sélection de modèle
+orientée produit**, et non un algorithme d'optimisation multi-objectif. Aucune
+fonction de compromis formalisée n'a été définie, aucun front de Pareto n'a été
+calculé : les deux critères ont été suivis ensemble, au moment du choix des
+hyperparamètres.
+
+> **Deux notions à ne pas confondre.** Un coefficient non nul atteste que la
+> variable contribue à la prédiction dans le modèle estimé. Un coefficient
+> statistiquement significatif suppose un test, une distribution
+> d'échantillonnage et un seuil. Aucun test de ce type n'a été conduit sur la
+> table des coefficients : les effectifs 203 et 141 sont des décomptes issus de
+> la régularisation, pas des résultats de significativité.
+
+### Évolution expérimentale du modèle — V2
+
+Les résultats de cette section constituent la référence du modèle déployé avec
+la première version de l'application. Un **second modèle, expérimental**, a été
+développé ultérieurement, en 2026. **Il n'a pas été déployé en production.**
+
+| Indicateur | V1 — référence de production | V2 — expérimentation |
+|---|---|---|
+| Variables candidates | 344 | 396 |
+| Coefficients non nuls | 203 | 243 |
+| Coefficients nuls | 141 | 153 |
+| R² | 0,7339 | 0,7672 |
+| R² ajusté | 0,5514 | 0,5462 |
+| RMSE | 0,2988 | 0,2795 |
+| Constante du modèle | 2,504776 | 2,541648 |
+
+Par rapport à la V1, la V2 présente un RMSE en baisse de **6,46 %**, **40
+coefficients non nuls supplémentaires** (+19,7 %), un R² en hausse de **3,33
+points de pourcentage**, et un **R² ajusté en léger recul**. Les 52 variables
+candidates ajoutées se répartissent entre 40 coefficients retenus et 12
+coefficients mis à zéro.
+
+#### D'où viennent les variables supplémentaires
+
+Les travaux menés en 2026 ont identifié, sur certaines photographies, des
+caractéristiques singulières que la taxonomie existante décrivait mal. De
+nouvelles variables indicatrices ont été introduites pour capter une partie de la
+variance résiduelle. Cette démarche relève d'un **Feature Engineering itératif**
+et d'une exploration de la spécification du modèle : la table de labels construite
+précédemment a été enrichie, pas remplacée.
+
+Certaines de ces variables sont cependant propres à une photographie isolée, ou à
+un très petit nombre d'observations. Cette granularité supplémentaire améliore
+l'ajustement — c'est ce que mesurent le RMSE et le R² — mais elle accroît le
+risque de **surapprentissage** dès qu'une caractéristique n'est pas généralisable
+à d'autres photographies.
+
+La seule baisse du RMSE ne suffit donc pas à établir une amélioration des
+performances hors échantillon. C'est ce que signale le **R² ajusté
+légèrement plus faible de la V2** : l'apport des 52 variables
+supplémentaires ne compense pas la pénalité de complexité correspondante. Aucune
+évaluation sur un jeu de test indépendant n'a été conduite sur la V2 ; ses
+chiffres restent, comme ceux de la V1, des métriques calculées sur les données
+d'ajustement.
 
 ---
 
@@ -615,3 +727,44 @@ La répartition des rôles entre la cofondation, le pilotage data et le dévelop
 | Interprétabilité | Modèle linéaire explicable, lecture des coefficients, restitution des contributions au score applicatif |
 | Produit et leadership | Conception produit en cofondateur, pilotage de la dimension data, collaboration avec l'équipe de développement |
 | Outillage | R, glmnet, API Gemini |
+
+---
+
+## 15. Démonstration reproductible en R
+
+Le dépôt contient une démonstration entièrement exécutable des choix méthodologiques décrits dans ce document : **[examples/elastic_net_demo.R](examples/elastic_net_demo.R)**, documentée dans **[examples/README.md](examples/README.md)**.
+
+**Ce qu'elle fait.** Elle génère 500 photographies fictives décrites par neuf familles de variables catégorielles, en fait l'analyse exploratoire, les encode en variables indicatrices avec des références explicites et des termes d'interaction, entraîne un Elastic Net avec la configuration documentée en [section 8](#8-modélisation-statistique--elastic-net) — $\alpha = 0,055$, validation croisée 10 folds, `lambda.min.ratio = 1e-5`, `nlambda = 300`, sélection `lambda.min` — puis l'évalue sur 100 photographies de test que le modèle n'a jamais vues, contre une référence naïve. Elle se termine par la décomposition numérique complète d'une prédiction, vérifiée contre `predict()`.
+
+**Ce qu'elle n'est pas.** Les données sont synthétiques. Les constantes qui fabriquent la cible sont arbitraires : ce ne sont pas les coefficients du modèle magneticAI. **Les résultats de la démonstration sont indépendants des résultats historiques de magneticAI** — ils ne les reproduisent pas, ne les remplacent pas et ne s'y comparent pas, puisque les métriques de la [section 8](#8-modélisation-statistique--elastic-net) sont calculées sur les données d'ajustement tandis que celles de la démonstration sont mesurées sur un jeu de test indépendant.
+
+**Ce qu'elle ne reproduit pas.** L'ajustement des coefficients selon les effectifs ([section 9](#9-ajustement-des-coefficients-selon-les-effectifs)) n'y est pas implémenté : sa formule n'est pas publiée, et aucune formule de substitution n'est proposée. La transformation vers le score affiché sur 10 n'est pas non plus reproduite : la démonstration s'arrête à la note moyenne, sur l'échelle de collecte de 1 à 5.
+
+### Exécution
+
+Dépendances : R (3.6 ou supérieur) et le package `glmnet`. Les cinq figures sont produites avec les fonctions graphiques de base de R, sans autre dépendance.
+
+```sh
+Rscript examples/elastic_net_demo.R
+```
+
+Le script est déterministe : une unique graine est posée en tête de fichier et deux exécutions successives produisent des sorties identiques. Les figures PNG sont écrites dans `examples/output/`, répertoire non versionné car régénérable.
+
+### Résultats de la dernière exécution
+
+Exécutée sous R 3.6.1 avec glmnet 4.1.8, sur 53 variables indicatrices issues de 400 photographies d'entraînement et 100 de test.
+
+| Métrique | Valeur | Nature |
+|---|---|---|
+| RMSE — ajustement | 0,3472 | in-sample |
+| RMSE — validation croisée | 0,3887 | interne à l'entraînement |
+| **RMSE — test** | **0,4195** | **hors échantillon** |
+| **MAE — test** | **0,3261** | **hors échantillon** |
+| R² — ajustement | 0,7836 | in-sample |
+| **R² — test** | **0,6031** | **hors échantillon** |
+| Référence naïve, RMSE test | 0,6751 | moyenne du jeu d'entraînement |
+| Coefficients non nuls / mis à zéro | 49 / 4 | sur 53 variables |
+
+L'ordre des trois RMSE — ajustement, validation croisée, test — est celui attendu : la performance mesurée se dégrade à mesure que l'on s'éloigne des données vues, et c'est la colonne « hors échantillon » qui a valeur de généralisation. La démonstration réduit le RMSE de test de 37,9 % par rapport à la moyenne des notes d'entraînement.
+
+Le tableau complet, la décomposition de prédiction et les limites figurent dans [examples/README.md](examples/README.md).
