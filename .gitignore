@@ -1,0 +1,80 @@
+# ─── Secrets, clés API et identifiants ──────────────────────────────────────
+.env
+.env.*
+.envrc
+*.env
+.Renviron
+secrets/
+secrets.*
+credentials
+credentials.*
+*credentials*.json
+*secret*.json
+service-account*.json
+token.json
+api_key*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ─── Données non publiables ─────────────────────────────────────────────────
+# Aucune donnée individuelle, photo source, évaluation brute ou export
+# intermédiaire ne doit être versionnée dans ce dépôt.
+data/
+data/raw/
+data/private/
+data/confidential/
+donnees/
+datasets/
+*.rds
+*.RData
+*.rda
+*.parquet
+*.feather
+*.dta
+*.sav
+*.sqlite
+*.db
+
+# ─── Rapports et documents internes ─────────────────────────────────────────
+internal/
+interne/
+confidentiel/
+rapports-internes/
+docs/internal/
+docs/interne/
+
+# ─── Session R et fichiers générés ──────────────────────────────────────────
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj.user/
+.Rprofile.user
+outputs/
+out/
+
+# ─── Fichiers temporaires ───────────────────────────────────────────────────
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+~$*
+*.log
+.cache/
+tmp/
+temp/
+scratch/
+
+# ─── Dépendances ────────────────────────────────────────────────────────────
+node_modules/
+
+# ─── Système et éditeurs ────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 342" width="820" height="342" role="img">
+  <title>Distribution du type de photographie</title>
+  <style>
+    text { font-family: system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .bg { fill: #ffffff; }
+    .t1 { fill: #1f2328; }
+    .t2 { fill: #59636e; }
+    .axis { stroke: #d0d7de; }
+    .bar { fill: #0969da; }
+    .bar2 { fill: #d0d7de; }
+    .intxt { fill: #ffffff; }
+    .box { fill: #f6f8fa; stroke: #d0d7de; }
+    .arrow { stroke: #59636e; }
+    .arrowhead { fill: #59636e; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .t1 { fill: #e6edf3; }
+      .t2 { fill: #9198a1; }
+      .axis { stroke: #30363d; }
+      .bar { fill: #1f6feb; }
+      .bar2 { fill: #30363d; }
+      .intxt { fill: #ffffff; }
+      .box { fill: #161b22; stroke: #30363d; }
+      .arrow { stroke: #9198a1; }
+      .arrowhead { fill: #9198a1; }
+    }
+  </style>
+  <rect class="bg" x="0" y="0" width="820" height="342" />
+  <text class="t1" x="40" y="38" font-size="16" font-weight="600">Distribution du type de photographie</text>
+  <text class="t2" x="40" y="60" font-size="12">Effectifs et pourcentages sur 500 photographies</text>
+  <line class="axis" x1="302" y1="84" x2="302" y2="302" stroke-width="1" />
+  <text class="t1" x="292" y="109" font-size="12" text-anchor="end">Photo posée</text>
+  <rect class="bar" x="302" y="92" width="400.0" height="26" rx="4" />
+  <text class="t1" x="712.0" y="109" font-size="12" font-weight="600">271 (54,2 %)</text>
+  <text class="t1" x="292" y="153" font-size="12" text-anchor="end">Photo spontanée</text>
+  <rect class="bar" x="302" y="136" width="125.5" height="26" rx="4" />
+  <text class="t1" x="437.5" y="153" font-size="12" font-weight="600">85 (17,0 %)</text>
+  <text class="t1" x="292" y="197" font-size="12" text-anchor="end">Photo dans un miroir</text>
+  <rect class="bar" x="302" y="180" width="35.4" height="26" rx="4" />
+  <text class="t1" x="347.4" y="197" font-size="12" font-weight="600">24 (4,8 %)</text>
+  <text class="t1" x="292" y="241" font-size="12" text-anchor="end">Photo professionnelle</text>
+  <rect class="bar" x="302" y="224" width="79.7" height="26" rx="4" />
+  <text class="t1" x="391.7" y="241" font-size="12" font-weight="600">54 (10,8 %)</text>
+  <text class="t1" x="292" y="285" font-size="12" text-anchor="end">Selfie</text>
+  <rect class="bar" x="302" y="268" width="97.4" height="26" rx="4" />
+  <text class="t1" x="409.4" y="285" font-size="12" font-weight="600">66 (13,2 %)</text>
+  <text class="t2" x="40" y="328" font-size="11">Total : 500 photographies. Pourcentages calculés sur ce total.</text>
+</svg>

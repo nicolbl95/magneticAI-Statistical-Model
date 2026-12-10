@@ -1,0 +1,561 @@
+<!-- Emplacement de la bannière principale — image à fournir lors d'une étape ultérieure -->
+
+# magneticAI — Modélisation statistique des préférences visuelles et labellisation automatisée par LLM
+
+**Outils et technologies**
+
+![R](https://img.shields.io/badge/R-276DC3?style=for-the-badge&logo=r&logoColor=white)
+![VS Code](https://img.shields.io/badge/VS_Code-007ACC?style=for-the-badge)
+![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?style=for-the-badge&logo=claudecode&logoColor=white)
+![Gemini API](https://img.shields.io/badge/Gemini_API-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
+
+**Intelligence artificielle et LLM Engineering**
+
+![Multimodal AI](https://img.shields.io/badge/Multimodal_AI-6E40C9?style=for-the-badge)
+![Prompt Engineering](https://img.shields.io/badge/Prompt_Engineering-0F766E?style=for-the-badge)
+![Structured Outputs](https://img.shields.io/badge/Structured_Outputs-1D4ED8?style=for-the-badge)
+
+**Statistiques et Machine Learning**
+
+![Elastic Net](https://img.shields.io/badge/Elastic_Net-0B6E8C?style=for-the-badge)
+![Feature Engineering](https://img.shields.io/badge/Feature_Engineering-B45309?style=for-the-badge)
+![Cross-Validation](https://img.shields.io/badge/Cross--Validation-15803D?style=for-the-badge)
+
+---
+
+**Le LLM décrit la photographie. Le modèle statistique, entraîné sur des évaluations humaines, détermine le score.**
+
+magneticAI traite un problème pour lequel aucun jeu de données de variables n'existait : mesurer ce qui, dans une photographie de profil masculine, est associé à une évaluation féminine plus favorable. Un LLM **décrit** l'image dans un vocabulaire contrôlé ; une régression Elastic Net entraînée sous R sur des évaluations humaines **décide** de la contribution de chaque caractéristique. Le modèle alimente des applications web, iOS et Android.
+
+| Évaluations humaines | Photographies | Évaluatrices | Variables candidates | Coefficients non nuls | Participants à l'étude |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| **19 516** | **500** | **50** | **344** | **203** | **184** |
+
+**Compétences mobilisées** — R et glmnet, régression pénalisée et validation croisée, feature engineering sans dataset préexistant, prompt engineering multimodal et sorties JSON structurées, évaluation expérimentale de LLM face à des jugements humains.
+
+---
+
+## Table des matières
+
+1. [Présentation du projet](#1-présentation-du-projet)
+2. [Problématique scientifique](#2-problématique-scientifique)
+3. [Étude expérimentale : jugement humain et LLM](#3-étude-expérimentale--jugement-humain-et-llm)
+4. [Collecte des données et contrôle qualité](#4-collecte-des-données-et-contrôle-qualité)
+5. [Découverte et construction des labels — Feature Engineering](#5-découverte-et-construction-des-labels--feature-engineering)
+6. [Labellisation automatisée par LLM — Prompt Engineering](#6-labellisation-automatisée-par-llm--prompt-engineering)
+7. [Analyse exploratoire des données](#7-analyse-exploratoire-des-données)
+8. [Modélisation statistique — Elastic Net](#8-modélisation-statistique--elastic-net)
+9. [Ajustement des coefficients selon les effectifs](#9-ajustement-des-coefficients-selon-les-effectifs)
+10. [Résultats statistiques et interprétabilité](#10-résultats-statistiques-et-interprétabilité)
+11. [Architecture du système et scoring applicatif](#11-architecture-du-système-et-scoring-applicatif)
+12. [Présentation des applications](#12-présentation-des-applications)
+13. [Limites scientifiques et perspectives d'amélioration](#13-limites-scientifiques-et-perspectives-damélioration)
+14. [Contributions personnelles et compétences techniques](#14-contributions-personnelles-et-compétences-techniques)
+
+---
+
+## 1. Présentation du projet
+
+magneticAI est une application d'analyse et de notation des photographies de profil, développée entre 2023 et 2026. J'y ai occupé le rôle de cofondateur et Chief Data Officer, avec la responsabilité de la méthodologie statistique, du système de labellisation et des prompts LLM.
+
+Séparer la description de la photographie et la décision du score n'est pas une commodité d'implémentation : cette architecture découle directement de l'étude expérimentale présentée en [section 3](#3-étude-expérimentale--jugement-humain-et-llm).
+
+**Périmètre de ce dépôt.** Ce dépôt documente la conception scientifique et technique du projet. Il ne contient ni le code de production de l'application, ni les données individuelles, ni l'intégralité des coefficients du modèle, ni les documents internes. Les scripts qui seraient ajoutés dans `examples/` seraient des démonstrations reproductibles écrites pour ce dépôt, et non le code original de l'application.
+
+### Structure du dépôt
+
+```
+magneticAI-Statistical-Model/
+├── README.md
+├── .gitignore
+├── assets/
+│   ├── screenshots/                     # captures des applications web et mobiles
+│   ├── diagrams/                        # schémas d'architecture
+│   │   ├── model-training.svg
+│   │   ├── labeling-pipeline.svg
+│   │   └── prediction-pipeline.svg
+│   └── charts/                          # graphiques statistiques
+│       ├── photo-type-distribution.svg
+│       ├── framing-distribution.svg
+│       └── variable-selection.svg
+├── docs/                                # documentation technique détaillée
+└── examples/                            # démonstrations reproductibles
+```
+
+---
+
+## 2. Problématique scientifique
+
+L'objectif de magneticAI est d'**identifier les caractéristiques visuelles d'une photographie masculine associées à des évaluations féminines plus favorables**, puis de proposer des pistes d'amélioration.
+
+### Ce que la note mesure — et ce qu'elle ne mesure pas
+
+La note moyenne attribuée à une photographie constitue une **mesure indirecte des préférences visuelles** : elle agrège des jugements émis par des évaluatrices face à une image. Aucun comportement réel de swipe sur une application de rencontre n'a été mesuré. Le modèle ne prédit donc pas une issue de rencontre ; il modélise un jugement esthétique porté sur une photographie.
+
+### Trois objets à ne pas confondre
+
+| Objet | Origine | Nature |
+|---|---|---|
+| **Variable cible** | Évaluations humaines agrégées | Jugement subjectif, quantifié |
+| **Variables explicatives** | Classification des caractéristiques visuelles | Catégories standardisées |
+| **Prédiction statistique** | Relations estimées entre les deux | Sortie d'un modèle, non une observation |
+
+La labellisation repose sur des catégories standardisées, définies dans un vocabulaire contrôlé. Cette standardisation rend les variables exploitables, mais **ne rend pas la classification parfaitement objective** : une frontière entre deux modalités voisines reste une convention, et une photographie peut être ambiguë.
+
+### Association n'est pas causalité
+
+Les relations estimées par le modèle sont des associations statistiques entre des caractéristiques visuelles et des évaluations humaines. Elles ne démontrent pas qu'une caractéristique provoque une meilleure évaluation. Les variables explicatives étant corrélées entre elles, modifier une variable peut ne pas produire l'effet attendu.
+
+---
+
+## 3. Étude expérimentale : jugement humain et LLM
+
+L'étude a été réalisée en **2025**. Sa question était la suivante : un LLM peut-il se substituer aux évaluateurs humains pour noter une photographie de profil ?
+
+### Dispositif
+
+| Élément | Valeur |
+|---|---|
+| Participants au départ | plus de 200 |
+| Participants retenus | 184 |
+| Répartition | 100 femmes, 84 hommes |
+| Photographies évaluées par participant | 22 |
+| LLM comparés | ChatGPT-4 et Grok-3 |
+| Méthodes statistiques | scores Z, modèles statistiques mixtes sous R |
+| Résultat principal | surnotation d'environ 1,3 point par les LLM étudiés |
+
+J'ai personnellement animé plus de la moitié des passations auprès des participantes féminines, ce qui a permis de contrôler le déroulement du protocole sur le terrain.
+
+### Pourquoi standardiser les notes
+
+Les notes brutes ne sont pas directement comparables d'un participant à l'autre : chacun peut utiliser l'échelle de manière différente (niveau moyen de sévérité, amplitude des écarts). Le **score Z** ramène chaque note à un écart à la moyenne exprimé en écarts-types, ce qui rend les jugements comparables entre participants avant toute agrégation ou comparaison.
+
+### Pourquoi des modèles mixtes
+
+Chaque participant évalue 22 photographies : les données comportent des **mesures répétées**, et les observations ne sont donc pas indépendantes, puisque plusieurs notes proviennent d'un même participant et que plusieurs participants peuvent évaluer une même photographie. Une régression classique traiterait ces observations comme indépendantes et sous-estimerait l'incertitude. Un **modèle mixte** distingue les effets fixes — ce que l'on cherche à estimer — des effets aléatoires, qui absorbent l'hétérogénéité entre participants et entre photographies.
+
+### Conclusion retenue
+
+Les LLM étudiés ne se comportent pas comme des évaluateurs humains substituables : ils surnotent d'environ 1,3 point. Ce résultat a motivé le choix d'utiliser les LLM pour **décrire** les images plutôt que pour **déterminer** les scores. Aucun test statistique, p-value ou intervalle de confiance n'est avancé ici.
+
+> **Articulation des deux dispositifs.** L'étude expérimentale (184 participants, 22 photographies chacun) et la collecte d'évaluations utilisée pour entraîner le modèle ([section 4](#4-collecte-des-données-et-contrôle-qualité), 50 évaluatrices, 19 516 évaluations) sont documentées séparément. Leur recouvrement éventuel — en particulier entre les 50 évaluatrices et les 100 femmes de l'étude — reste à préciser.
+
+---
+
+## 4. Collecte des données et contrôle qualité
+
+La variable cible du modèle est la note moyenne par photographie, issue d'une collecte d'évaluations humaines.
+
+### Dispositif de collecte
+
+| Élément | Valeur |
+|---|---|
+| Photographies | 500 |
+| Évaluatrices | 50 |
+| Évaluations humaines | 19 516 |
+| Âge moyen des évaluatrices | 31 ans |
+| Répartition géographique | 80 % américaines, 20 % canadiennes |
+| Échelle de notation initiale | 1 à 5 |
+| Rémunération | 0,20 $ par photographie évaluée |
+
+### Contraintes de passation
+
+| Contrainte | Effet recherché |
+|---|---|
+| Pénalité pour les évaluations réalisées en moins de 1,7 seconde | Écarter les réponses précipitées, irréfléchies |
+| Pause obligatoire après 50 évaluations | Limiter la fatigue attentionnelle |
+| Plafond de 100 évaluations par période de 12 heures | Borner le volume quotidien, éviter l'épuisement |
+
+Ces contraintes agissent sur trois sources de dégradation de la qualité des données. La **vitesse** d'abord : une notation effectuée en moins de 1,7 seconde ne laisse pas le temps d'examiner l'image, et produit un bruit qui ne s'annule pas à l'agrégation. La **fatigue** ensuite : une évaluatrice qui enchaîne les photographies sans pause devient moins discriminante, et ses notes se resserrent ou deviennent erratiques. Le **volume** enfin : un plafond par période de 12 heures empêche qu'une minorité de passations concentrées sur une courte fenêtre ne domine la collecte.
+
+### Évaluations individuelles et observations agrégées
+
+Cette distinction est essentielle pour lire les chiffres :
+
+- **19 516 évaluations individuelles** — chacune est une note de 1 à 5 attribuée par une évaluatrice à une photographie ;
+- **500 observations agrégées** — chacune est la note moyenne d'une photographie, calculée à partir de ses évaluations, et constitue une ligne du jeu d'entraînement.
+
+Les évaluations ont fait l'objet d'un **contrôle qualité**, puis ont été agrégées en une note moyenne par photographie. Aucun taux d'exclusion n'est avancé ici.
+
+À titre de repère, le rapport 19 516 / 500 correspond à une moyenne arithmétique d'environ 39 évaluations par photographie. Il s'agit d'un calcul dérivé, qui ne présume pas d'un plan de collecte équilibré entre photographies.
+
+---
+
+## 5. Découverte et construction des labels — Feature Engineering
+
+La particularité de ce projet tient au fait qu'**aucun jeu de données de variables n'existait au départ**. Contrairement à un projet classique construit à partir d'un dataset préexistant, il a fallu identifier, définir, structurer et affiner les variables explicatives avant toute modélisation.
+
+### Familles de caractéristiques
+
+Les labels se répartissent en neuf familles :
+
+1. Expressions faciales
+2. Orientation du visage et du corps
+3. Direction du regard
+4. Cadrage et angle de la caméra
+5. Éclairage
+6. Vêtements et accessoires
+7. Environnement et arrière-plan
+8. Activités et éléments contextuels
+9. Caractéristiques physiques apparentes
+
+### Critères de sélection des labels
+
+Quatre critères méthodologiques encadrent le passage d'une caractéristique observée à une variable explicative :
+
+| Critère | Définition |
+|---|---|
+| **C1 — Suffisance des données** | Au moins quatre photographies portent le label |
+| **C2 — Pertinence** | Le label présente une contribution jugée suffisamment importante |
+| **C3 — Non-redondance** | Le label ne recouvre pas fortement une autre caractéristique |
+| **C4 — Homogénéité** | Les observations regroupées dans une catégorie sont suffisamment cohérentes |
+
+La règle de sélection documentée est :
+
+> **(C1 ou C2) et C3 et C4**
+
+C1 et C2 sont alternatifs : un label rare, qui ne satisfait pas C1, peut néanmoins être conservé s'il satisfait C2, c'est-à-dire s'il présente une contribution jugée suffisamment importante. C3 et C4 sont obligatoires dans tous les cas.
+
+Ces critères décrivent le cadre méthodologique retenu. Ils ne constituent pas une procédure entièrement automatisée, et leur application n'a pas été systématiquement vérifiée dans toutes les versions du modèle.
+
+### Traitement d'une catégorie insuffisamment homogène
+
+Lorsqu'une catégorie manque d'homogénéité, quatre stratégies sont mobilisables :
+
+- **Regrouper** les modalités peu informatives entre elles ;
+- **Redéfinir** la catégorie, en déplaçant la frontière entre modalités ;
+- **Fragmenter** un label en sous-catégories plus précises ;
+- **Supprimer** les variables redondantes ou peu pertinentes.
+
+### Variables fixes et variables changeables
+
+Les variables explicatives se répartissent en deux groupes, selon que l'utilisateur peut ou non agir dessus :
+
+| Type | Exemples | Rôle dans l'application |
+|---|---|---|
+| **Variables changeables** | Vêtements et accessoires, éclairage, cadrage et angle de caméra, environnement et arrière-plan, activités et éléments contextuels | Base des pistes d'amélioration présentées à l'utilisateur |
+| **Variables fixes** | Caractéristiques physiques apparentes | Non mobilisables pour conseiller une modification de la photographie |
+
+Seules les variables changeables font l'objet d'une restitution à l'utilisateur. Cette distinction est une convention de l'application : elle ne signifie pas que les variables changeables sont causales.
+
+---
+
+## 6. Labellisation automatisée par LLM — Prompt Engineering
+
+Les labels sont produits automatiquement par l'API Gemini, qui analyse visuellement chaque photographie.
+
+### Pipeline de labellisation
+
+![Pipeline de labellisation multimodale](assets/diagrams/labeling-pipeline.svg)
+
+Le pipeline initial comporte six étapes :
+
+1. **Validation du contenu** de la photographie ;
+2. **Analyse par questions visuelles** ;
+3. **Classification** dans des listes fermées de labels ;
+4. **Auto-vérification** des réponses ;
+5. **Correction** des classifications ;
+6. **Audit humain** des labels destinés à l'entraînement.
+
+### Structure des prompts
+
+Les prompts mis à jour sont structurés en **deux ensembles de 22 questions**. Le modèle doit fournir **une réponse par question**, et utiliser **N/A** lorsque l'information n'est pas visible sur la photographie. Ce mécanisme évite qu'une information absente soit remplacée par une modalité devinée.
+
+### Exemple de sortie
+
+```json
+{
+  "type_photographie": "photo posée",
+  "sourire": "sourire léger",
+  "eclairage": "lumière naturelle",
+  "cadrage": "visage et haut du corps",
+  "regard": "N/A"
+}
+```
+
+> **Exemple pédagogique simplifié.** Il illustre le format attendu — une réponse par question, `N/A` lorsque l'information n'est pas visible. Il ne reproduit ni le schéma propriétaire exact, ni la liste réelle des questions.
+
+### Désambiguïsation entre catégories proches
+
+Deux modalités visuellement proches sont séparées par une définition explicite de leur frontière, inscrite dans le prompt. Le principe est que chaque liste fermée soit constituée de modalités mutuellement exclusives ; lorsque l'information n'est pas déterminable sur l'image, la réponse attendue est `N/A` plutôt qu'une modalité choisie par défaut. Les règles précises, catégorie par catégorie, font partie du prompt propriétaire et ne sont pas reproduites ici.
+
+### Ce qu'un vocabulaire contrôlé garantit — et ce qu'il ne garantit pas
+
+Un vocabulaire contrôlé **limite les réponses libres** et rend les sorties exploitables comme variables d'un modèle. Il ne garantit pas à lui seul la conformité des sorties du LLM : le modèle peut produire une modalité hors liste, une réponse incohérente ou une classification erronée. C'est précisément le rôle de l'auto-vérification, de la correction et de l'audit humain que de pallier cet écart.
+
+### Versions des prompts et taxonomie du modèle
+
+Le nombre de questions posées au LLM ne correspond pas au nombre de variables indicatrices de la régression, pour trois raisons : une question peut produire plusieurs modalités, donc plusieurs variables ; certaines réponses ne deviennent pas des variables, faute de satisfaire les critères de sélection ; les termes d'interaction ajoutent des variables qui ne correspondent à aucune question. Les prompts et la taxonomie ont par ailleurs évolué au fil des versions, tandis que le modèle de production repose sur une taxonomie figée.
+
+### Arbitrages qualité / latence / coût
+
+Chaque question supplémentaire améliore potentiellement la finesse de la description, mais augmente le temps de traitement et le coût par photographie. Le point de fonctionnement documenté est d'environ **0,012 $ par photographie** pour un **temps moyen d'environ 37 secondes**.
+
+Aucun taux de précision de Gemini n'est avancé ici : la qualité des labels destinés à l'entraînement a été contrôlée par audit humain, et non par une métrique de précision publiée.
+
+---
+
+## 7. Analyse exploratoire des données
+
+L'analyse exploratoire prépare la modélisation en décrivant la variable cible et les variables explicatives : distribution de la note moyenne, fréquences et parcimonie des labels, valeurs manquantes, structure de corrélation entre variables.
+
+### Distribution du type de photographie
+
+![Distribution du type de photographie](assets/charts/photo-type-distribution.svg)
+
+### Distribution du cadrage
+
+![Distribution du cadrage](assets/charts/framing-distribution.svg)
+
+### Ce que ces fréquences indiquent
+
+L'analyse des fréquences sert trois choses concrètes :
+
+- **Repérer le déséquilibre des catégories.** Le type « photo posée » représente plus de la moitié des photographies, et le cadrage « visage et haut du corps » près de 43 %. Un modèle entraîné sur cette répartition apprend surtout ces modalités majoritaires.
+- **Identifier les modalités rares.** « Photo dans un miroir » (24) et « personne photographiée de trop loin » (10) sont peu représentées : leurs coefficients reposent sur peu d'observations, ce qui motive l'ajustement décrit en [section 9](#9-ajustement-des-coefficients-selon-les-effectifs).
+- **Choisir les catégories de référence.** La modalité de référence d'une variable est celle par rapport à laquelle les autres s'interprètent. Les effectifs observés orientent ce choix vers une modalité fréquente et interprétable, afin que les coefficients ne soient pas des écarts à une catégorie quasi absente du jeu de données.
+
+Ces graphiques décrivent la répartition des photographies. Ils ne décrivent pas la distribution individuelle des notes.
+
+---
+
+## 8. Modélisation statistique — Elastic Net
+
+Le modèle officiel de l'application est une **régression Elastic Net** estimée sous **R** avec la bibliothèque **glmnet**. Il prédit la note moyenne d'une photographie à partir de ses labels.
+
+### Fonction objectif
+
+L'Elastic Net minimise la somme des carrés des résidus, pénalisée par une combinaison des normes L1 et L2 des coefficients :
+
+$$
+\min_{\beta_0,\beta}\ \frac{1}{2N}\sum_{i=1}^{N}\left(y_i-\beta_0-x_i^{\top}\beta\right)^{2}
++\lambda\left[\frac{1-\alpha}{2}\|\beta\|_2^{2}+\alpha\|\beta\|_1\right]
+$$
+
+où $y_i$ est la note moyenne de la photographie $i$, $x_i$ le vecteur de ses variables indicatrices, $\beta_0$ la constante, $N$ le nombre d'observations, $\lambda$ l'intensité de la régularisation et $\alpha$ la répartition entre les deux pénalités.
+
+### Pourquoi une régression linéaire classique ne suffit pas
+
+Avec 344 variables candidates pour 500 observations, une régression linéaire non pénalisée reste techniquement estimable, mais elle pose trois problèmes. Les **variables explicatives sont corrélées entre elles** — c'est la multicolinéarité : deux labels qui se recouvrent reçoivent des coefficients qui se compensent, ce qui les rend instables d'un échantillon à l'autre. Le nombre de variables reste **dans le même ordre de grandeur que le nombre d'observations**, ce qui augmente fortement la variance des estimations. Enfin, rien ne **sélectionne** les variables : toutes reçoivent un coefficient, y compris celles qui n'apportent rien.
+
+### Lasso, Ridge et rôle de alpha
+
+| Régularisation | Pénalité | Effet |
+|---|---|---|
+| **Ridge** | L2 seule : $\sum_j \beta_j^2$ | Réduit les coefficients sans jamais les annuler ; stabilise l'estimation en présence de variables corrélées |
+| **Lasso** | L1 seule : $\sum_j \lvert \beta_j \rvert$ | Met certains coefficients exactement à zéro, donc sélectionne les variables ; instable lorsque les variables sont corrélées |
+| **Elastic Net** | Combinaison des deux | Conserve la stabilité du Ridge et la sélection du Lasso |
+
+Le paramètre $\alpha$ règle la répartition entre les deux pénalités : $\alpha = 0$ correspond au Ridge, $\alpha = 1$ au Lasso. Ici, **$\alpha = 0,055$** : la pénalisation est très proche d'un Ridge, complétée par une composante L1 de faible poids. Ce choix favorise la stabilité des coefficients, tout en conservant une capacité de mise à zéro.
+
+### Rôle de lambda et validation croisée
+
+Le paramètre $\lambda$ contrôle l'intensité globale de la régularisation : plus il est élevé, plus les coefficients sont réduits, et plus nombreux sont ceux qui s'annulent. Sa valeur est choisie par **validation croisée** : le jeu d'ajustement est découpé en 10 folds, chaque fold servant tour à tour d'ensemble de validation, et l'erreur moyenne est calculée pour chaque valeur candidate de $\lambda$. La valeur retenue est **lambda.min**, celle qui minimise cette erreur.
+
+`lambda.min.ratio = 1e-5` fixe la plus petite valeur de la grille comme fraction de la plus grande, et `nlambda = 300` fixe le nombre de valeurs testées.
+
+### Encodage des variables
+
+- **Encodage one-hot.** Les labels qualitatifs sont transformés en variables indicatrices.
+- **Catégories de référence.** Chaque variable qualitative dispose d'une modalité de référence, ce qui rend les coefficients interprétables comme des écarts à cette référence.
+- **Termes d'interaction.** Un terme d'interaction est le produit de deux variables indicatrices : il capte un effet conjoint qui n'est pas la somme des deux effets individuels.
+
+### Configuration d'entraînement
+
+```r
+model_single <- cv.glmnet(
+    x = as.matrix(X_all),
+    y = y,
+    alpha = 0.055,
+    nfolds = 10,
+    lambda.min.ratio = 1e-5,
+    nlambda = 300
+)
+
+lambda_best <- model_single$lambda.min
+```
+
+> **Illustration, non programme autonome.** Cet extrait documente la configuration d'entraînement du modèle de production. Il ne permet pas, seul, de reproduire le modèle : il suppose la matrice `X_all` et le vecteur `y` construits selon l'encodage décrit ci-dessus, ainsi que l'étape d'ajustement de la [section 9](#9-ajustement-des-coefficients-selon-les-effectifs).
+
+### Résultats du modèle de production
+
+| Paramètre | Valeur |
+|---|---|
+| Langage / bibliothèque | R / glmnet |
+| Variables explicatives candidates | 344 |
+| Coefficients non nuls | 203 |
+| Coefficients nuls | 141 |
+| Alpha | 0,055 |
+| Validation croisée | 10 folds |
+| lambda.min.ratio | 0,00001 |
+| nlambda | 300 |
+| Sélection de lambda | lambda.min |
+| Constante du modèle | 2,504776 |
+
+| Métrique | Valeur |
+|---|---|
+| R² | 0,7339 |
+| R² ajusté | 0,5514 |
+| RMSE | 0,2988 |
+
+> **Avertissement sur la portée de ces métriques.** Le R², le R² ajusté et le RMSE ci-dessus ont été **calculés sur les données d'ajustement**. Ils ne constituent pas des performances mesurées sur un jeu de test indépendant. La validation croisée à 10 folds a été utilisée pour **sélectionner lambda**, et non pour produire une estimation de performance hors échantillon.
+
+> **Statut du R² ajusté.** Le R² ajusté classique est calculé à partir du nombre de coefficients retenus. Dans une régression régularisée, où les coefficients sont pénalisés et non estimés par les moindres carrés ordinaires, il constitue un **indicateur descriptif approximatif** et non une mesure de qualité d'ajustement au sens habituel.
+
+### Sélection des variables
+
+![Sélection des variables par la régularisation](assets/charts/variable-selection.svg)
+
+Sur 344 variables candidates, la régularisation conserve 203 coefficients non nuls et met 141 coefficients à zéro. La mise à zéro d'un coefficient signifie que la variable n'apporte pas de contribution propre, compte tenu des autres variables du modèle — et non qu'elle est dépourvue de lien avec la note.
+
+> **Illustration à venir** — `assets/screenshots/r-model-production.webp`
+>
+> <!-- ![Extrait R du modèle de production](assets/screenshots/r-model-production.webp) -->
+
+---
+
+## 9. Ajustement des coefficients selon les effectifs
+
+L'estimation glmnet n'est pas la dernière étape avant le scoring.
+
+### Pourquoi l'effectif d'un label compte
+
+Un coefficient estimé à partir de deux photographies est généralement moins fiable qu'un coefficient estimé à partir de plusieurs dizaines de photographies. Dans le premier cas, la valeur estimée dépend fortement des deux photographies concernées : qu'elles soient remplacées par deux autres, et le coefficient peut changer sensiblement. Dans le second cas, l'estimation se moyenne sur un grand nombre d'observations et devient plus stable.
+
+La régularisation ne corrige pas directement la fiabilité liée à l'effectif : elle réduit les coefficients en fonction de leur contribution au modèle. Elle n'y est pas pour autant insensible. glmnet standardise les variables avant pénalisation, et un label rare porté par peu de photographies présente une variance faible et une distribution très déséquilibrée, qui influent indirectement sur son coefficient estimé. Cette influence ne constitue pas une correction explicite.
+
+Le modèle comporte donc une **correction supplémentaire après l'entraînement** : une **pénalisation explicitement fondée sur les effectifs des labels**, destinée à atténuer les coefficients associés aux labels rares.
+
+### Trois coefficients successifs
+
+| Étape | Coefficient | Rôle |
+|---|---|---|
+| 1 | **Coefficient brut Elastic Net** | Sortie directe de glmnet |
+| 2 | **Coefficient ajusté selon les effectifs** | Coefficient brut corrigé en fonction du nombre d'observations associées au label |
+| 3 | **Coefficient applicatif** | Coefficient ajusté multiplié par cinq, utilisé pour le scoring |
+
+### Ce que cette correction n'est pas
+
+Cette correction est **heuristique**. Elle n'est pas un intervalle de confiance, et elle ne constitue pas une garantie statistique de fiabilité : un coefficient ajusté reste une estimation, dont l'incertitude n'est pas quantifiée ici.
+
+> **Formule non publiée.** La formule exacte de la correction selon les effectifs relève de l'implémentation propriétaire et n'est pas reproduite ici.
+
+---
+
+## 10. Résultats statistiques et interprétabilité
+
+### Contribution individuelle des variables
+
+Le modèle est linéaire : la prédiction est la somme de la constante et des contributions de chaque variable, une contribution étant le produit du coefficient par la valeur de la variable. Cette structure permet de décomposer une note en facteurs, et de présenter à l'utilisateur des **facteurs favorables ou défavorables** associés à sa photographie.
+
+### Comment lire un coefficient
+
+Deux précautions encadrent cette lecture :
+
+- un coefficient s'interprète **relativement à la catégorie de référence** de sa variable ;
+- il s'interprète **conditionnellement aux autres variables du modèle** : il mesure la contribution propre de la variable, une fois les autres maintenues constantes.
+
+L'importance d'un coefficient ne garantit pas sa stabilité statistique : un coefficient élevé peut reposer sur peu d'observations, ou sur une colinéarité avec d'autres variables.
+
+> **Illustration à venir** — `assets/charts/changeable-features.png`
+>
+> <!-- ![Contribution des variables changeables au score applicatif](assets/charts/changeable-features.png) -->
+
+Le graphique présente des **exemples de coefficients applicatifs ajustés**, c'est-à-dire après application des étapes de la [section 9](#9-ajustement-des-coefficients-selon-les-effectifs). Il ne démontre pas d'effet causal.
+
+> **Note de lecture.** Dans ce graphique, le libellé évoquant un costume correspond à la catégorie historique *sports coat without tie*, c'est-à-dire une veste habillée sans cravate.
+
+**Publication des coefficients.** L'intégralité des coefficients est une information propriétaire et n'est pas publiée dans ce dépôt. Seules des vues agrégées, nécessaires à la compréhension de la méthode, sont envisagées.
+
+---
+
+## 11. Architecture du système et scoring applicatif
+
+L'architecture sépare la **description** de la photographie, confiée au LLM, et la **décision du score**, confiée au modèle statistique. Elle se lit en trois schémas : la chaîne d'entraînement, la chaîne de labellisation et la chaîne de prédiction.
+
+### Schéma 1 — Construction et entraînement du modèle
+
+![Construction et entraînement du modèle](assets/diagrams/model-training.svg)
+
+### Schéma 2 — Pipeline de labellisation multimodale
+
+Le pipeline de labellisation est détaillé en [section 6](#6-labellisation-automatisée-par-llm--prompt-engineering) : il produit les labels, et aucune note.
+
+### Schéma 3 — Pipeline de prédiction
+
+![Pipeline de prédiction](assets/diagrams/prediction-pipeline.svg)
+
+Les coefficients utilisés à la prédiction sont des **paramètres figés**, issus de la chaîne d'entraînement. Aucune étape d'entraînement n'est exécutée lors d'une prédiction utilisateur.
+
+Le code de production correspondant à cette architecture n'est pas publié dans ce dépôt.
+
+---
+
+## 12. Présentation des applications
+
+Le MVP a été lancé le **3 janvier 2026**.
+
+| Support | Lien |
+|---|---|
+| Portail | https://portal.magneticai.co/ |
+| Application web | https://app.magneticai.fyi/ |
+| iOS | https://apps.apple.com/us/app/magneticai-for-men/id6752293169 |
+| Android | https://play.google.com/store/apps/details?id=com.magneticai.app |
+| LinkedIn | https://www.linkedin.com/company/magneticai |
+
+Ces liens sont présentés comme les **références historiques du produit**. Leur disponibilité actuelle n'a pas été vérifiée et ne doit pas être présumée.
+
+Le produit a été conçu avec mon cofondateur, et j'ai piloté sa dimension statistique et data. Le développement des frontends React et React Native a été réalisé par l'équipe de développement.
+
+> **Illustrations à venir** — six captures attendues dans `assets/screenshots/`. Balisage prêt à activer, dimensions à ajuster aux fichiers réels.
+>
+> <!--
+> <img src="assets/screenshots/mobile-gallery.jpg" width="190" alt="Galerie mobile">
+> <img src="assets/screenshots/mobile-upload.jpg" width="190" alt="Téléversement d'une photographie">
+> <img src="assets/screenshots/mobile-score.webp" width="190" alt="Score affiché sur mobile">
+> <img src="assets/screenshots/mobile-low-score.webp" width="190" alt="Score faible affiché sur mobile">
+>
+> <img src="assets/screenshots/web-score.png" width="860" alt="Score affiché sur l'application web">
+>
+> <img src="assets/screenshots/web-feedback.png" width="860" alt="Retour détaillé sur l'application web">
+> -->
+
+---
+
+## 13. Limites scientifiques et perspectives d'amélioration
+
+**Limites.**
+
+- **Métriques en échantillon.** Le R², le R² ajusté et le RMSE sont calculés sur les données d'ajustement ; la validation croisée a servi à choisir lambda, pas à estimer une performance hors échantillon. La capacité de généralisation du modèle n'est donc pas démontrée par ces chiffres.
+- **Nature observationnelle.** Les associations estimées ne démontrent aucune causalité ; aucune expérimentation contrôlée n'a été conduite.
+- **Mesure indirecte.** La note moyenne agrège des jugements portés sur des photographies ; elle ne mesure aucun comportement réel de swipe.
+- **Périmètre de l'échantillon.** Le modèle repose sur 500 photographies et 50 évaluatrices, dont 80 % américaines et 20 % canadiennes ; sa validité externe n'est pas établie.
+- **Dépendance au LLM de labellisation.** Les labels dépendent du modèle, du prompt et du vocabulaire contrôlé. Une évolution de l'un de ces éléments peut modifier les variables produites, sans que le modèle statistique en soit informé.
+- **Stabilité des coefficients.** L'importance d'un coefficient ne garantit pas sa stabilité statistique, en particulier pour les labels rares ; l'ajustement de la section 9 est heuristique et ne quantifie pas l'incertitude.
+- **Audit humain des labels.** Le protocole d'audit et les mesures d'accord associées doivent être documentés pour que la qualité des labels d'entraînement soit évaluable.
+
+**Perspectives.**
+
+- Évaluer la performance sur un jeu de test indépendant, distinct des données ayant servi à l'ajustement et à la sélection de lambda.
+- Documenter le protocole d'audit humain des labels et les mesures d'accord entre annotateurs.
+- Étudier la stabilité des labels produits par le LLM face à des variations de prompt ou de version de modèle.
+- Conduire une étude prospective pour vérifier si la modification d'une caractéristique visuelle produit l'effet attendu sur le score.
+
+---
+
+## 14. Contributions personnelles et compétences techniques
+
+**Rôle.** Cofondateur et Chief Data Officer de magneticAI, de 2023 à 2026. J'ai conçu la méthodologie statistique, le système de labellisation et les prompts LLM, et piloté la dimension statistique et data du produit. J'ai également animé plus de la moitié des passations de l'étude expérimentale auprès des participantes féminines. Le produit a été conçu avec mon cofondateur ; le développement des frontends React et React Native a été réalisé par l'équipe de développement.
+
+**Compétences mobilisées.**
+
+| Domaine | Compétences |
+|---|---|
+| Statistique | Régression pénalisée, validation croisée, sélection de variables, modèles mixtes, standardisation par scores Z, contrôle qualité de données |
+| Machine Learning | Elastic Net (glmnet), régularisation L1/L2, traitement de la multicolinéarité, termes d'interaction, encodage one-hot et catégories de référence |
+| IA générative et LLM | Prompt engineering multimodal, sorties JSON structurées, auto-vérification et correction, évaluation expérimentale d'un LLM face à des jugements humains |
+| Feature Engineering | Découverte de labels à partir de zéro, construction d'un vocabulaire contrôlé, critères de sélection, distinction variables fixes / changeables |
+| Data engineering et exploitation | Chaîne de labellisation automatisée, maîtrise du coût et de la latence par photographie, audit humain des labels |
+| Interprétabilité | Modèle linéaire explicable, lecture des coefficients, restitution des contributions au score applicatif |
+| Produit et leadership | Conception produit en cofondateur, pilotage de la dimension data, collaboration avec l'équipe de développement |
+| Outillage | R, glmnet, API Gemini |
