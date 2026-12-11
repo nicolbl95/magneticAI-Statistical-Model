@@ -1,12 +1,10 @@
-<img src="assets/banner.png" alt="magneticAI — Des préférences humaines à la prédiction statistique : données humaines, labellisation LLM, modélisation Elastic Net, score applicatif" width="100%">
-
-# magneticAI — Modélisation statistique des préférences visuelles et labellisation automatisée par LLM
+# magneticAI — Identification des facteurs d'attractivité des photos de profil par IA et modélisation statistique
 
 **Outils et technologies**
 
 ![R](https://img.shields.io/badge/R-276DC3?style=for-the-badge&logo=r&logoColor=white)
 ![VS Code](https://img.shields.io/badge/VS_Code-007ACC?style=for-the-badge)
-![Claude Code](https://img.shields.io/badge/Claude_Code-D97757?style=for-the-badge&logo=claudecode&logoColor=white)
+![Claude](https://img.shields.io/badge/Claude-D97757?style=for-the-badge&logo=anthropic&logoColor=white)
 ![Gemini API](https://img.shields.io/badge/Gemini_API-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
 
 **Intelligence artificielle et LLM Engineering**
@@ -23,13 +21,19 @@
 
 ---
 
-**Le LLM décrit la photographie. Le modèle statistique, entraîné sur des évaluations humaines, détermine le score.**
+## Description
 
-magneticAI traite un problème pour lequel aucun jeu de données de variables n'existait : mesurer ce qui, dans une photographie de profil masculine, est associé à une évaluation féminine plus favorable. Un LLM **décrit** l'image dans un vocabulaire contrôlé ; une régression Elastic Net entraînée sous R sur des évaluations humaines **décide** de la contribution de chaque caractéristique. Le modèle alimente des applications web, iOS et Android.
+magneticAI est un projet de Data Science et d'intelligence artificielle visant à identifier les caractéristiques visuelles qui rendent une photographie masculine plus ou moins attractive aux yeux des femmes, notamment dans le contexte des applications de rencontre.
 
-| Évaluations humaines | Photographies | Évaluatrices | Variables candidates | Coefficients non nuls | Participants à l'étude |
-|:---:|:---:|:---:|:---:|:---:|:---:|
-| **19 516** | **500** | **50** | **344** | **203** | **184** |
+L'objectif est de comprendre quels facteurs favorisent ou défavorisent l'intérêt suscité par une photographie, afin d'aider les utilisateurs à sélectionner et à améliorer leurs photos de profil.
+
+En combinant des évaluations humaines, une labellisation automatisée par des LLM multimodaux et une régression Elastic Net sous R, magneticAI identifie et quantifie les associations entre les caractéristiques visuelles et l'attractivité perçue. Les résultats de cette modélisation alimentent des applications web, iOS et Android.
+
+| Évaluations humaines | Photographies | Évaluatrices | Variables candidates | Coefficients non nuls |
+|---:|---:|---:|---:|---:|
+| **19 516** | **500** | **50** | **344** | **203** |
+
+<img src="assets/banner.png" alt="magneticAI — les quatre étapes du projet : données humaines, labellisation LLM, modélisation Elastic Net, score applicatif" width="100%">
 
 **Compétences mobilisées** — R et glmnet, régression pénalisée et validation croisée, feature engineering sans dataset préexistant, prompt engineering multimodal et sorties JSON structurées, évaluation expérimentale de LLM face à des jugements humains.
 
@@ -41,7 +45,7 @@ magneticAI traite un problème pour lequel aucun jeu de données de variables n'
 
 1. [Présentation du projet](#1-présentation-du-projet)
 2. [Problématique scientifique](#2-problématique-scientifique)
-3. [Étude expérimentale : jugement humain et LLM](#3-étude-expérimentale--jugement-humain-et-llm)
+3. [Étude expérimentale — Comparaison des perceptions humaines et des évaluations LLM](#3-étude-expérimentale--comparaison-des-perceptions-humaines-et-des-évaluations-llm)
 4. [Collecte des données et contrôle qualité](#4-collecte-des-données-et-contrôle-qualité)
 5. [Découverte et construction des labels — Feature Engineering](#5-découverte-et-construction-des-labels--feature-engineering)
 6. [Labellisation automatisée par LLM — Prompt Engineering](#6-labellisation-automatisée-par-llm--prompt-engineering)
@@ -62,7 +66,7 @@ magneticAI traite un problème pour lequel aucun jeu de données de variables n'
 
 magneticAI est une application d'analyse et de notation des photographies de profil, développée entre 2023 et 2026. J'y ai occupé le rôle de cofondateur et Chief Data Officer, avec la responsabilité de la méthodologie statistique, du système de labellisation et des prompts LLM.
 
-Séparer la description de la photographie et la décision du score n'est pas une commodité d'implémentation : cette architecture découle directement de l'étude expérimentale présentée en [section 3](#3-étude-expérimentale--jugement-humain-et-llm).
+Séparer la description de la photographie et la décision du score n'est pas une commodité d'implémentation : cette architecture découle directement de l'étude expérimentale présentée en [section 3](#3-étude-expérimentale--comparaison-des-perceptions-humaines-et-des-évaluations-llm).
 
 **Périmètre de ce dépôt.** Ce dépôt documente la conception scientifique et technique du projet. Il ne contient ni le code de production de l'application, ni les données individuelles, ni l'intégralité des coefficients du modèle, ni les documents internes. Le script `examples/elastic_net_demo.R` est une démonstration reproductible écrite pour ce dépôt, à partir de données synthétiques : ce n'est pas le code original de l'application.
 
@@ -107,7 +111,9 @@ magneticAI-Statistical-Model/
 
 ## 2. Problématique scientifique
 
-L'objectif de magneticAI est d'**identifier les caractéristiques visuelles d'une photographie masculine associées à des évaluations féminines plus favorables**, puis de proposer des pistes d'amélioration.
+L'objectif de magneticAI est d'**identifier et de quantifier les caractéristiques visuelles associées à l'attractivité perçue d'un homme sur une photographie**. Dans le contexte des applications de rencontre, une photographie jugée plus attractive est susceptible de favoriser un swipe right, tandis qu'une photographie moins attractive peut favoriser un swipe left. Le projet cherche ainsi à déterminer quelles caractéristiques — expression faciale, posture, tenue vestimentaire, éclairage, cadrage, environnement ou activité représentée — sont associées à des évaluations plus ou moins favorables, afin de fournir des recommandations personnalisées et exploitables.
+
+Le modèle mesure l'**attractivité perçue** à partir des évaluations humaines ; il ne mesure pas directement une probabilité de swipe, aucune donnée comportementale de ce type n'ayant été collectée.
 
 ### Ce que la note mesure — et ce qu'elle ne mesure pas
 
@@ -123,10 +129,6 @@ La note moyenne attribuée à une photographie constitue une **mesure indirecte 
 
 La labellisation repose sur des catégories standardisées, définies dans un vocabulaire contrôlé. Cette standardisation rend les variables exploitables, mais **ne rend pas la classification parfaitement objective** : une frontière entre deux modalités voisines reste une convention, et une photographie peut être ambiguë.
 
-### Association n'est pas causalité
-
-Les relations estimées par le modèle sont des associations statistiques entre des caractéristiques visuelles et des évaluations humaines. Elles ne démontrent pas qu'une caractéristique provoque une meilleure évaluation. Les variables explicatives étant corrélées entre elles, modifier une variable peut ne pas produire l'effet attendu.
-
 ### Le constat déclaratif qui a motivé le produit
 
 Chaque évaluatrice a complété, avant la collecte, un **questionnaire de profil** destiné à contextualiser les réponses démographiques des participantes. Trois de ses questions éclairent la problématique du produit.
@@ -137,39 +139,118 @@ Chaque évaluatrice a complété, avant la collecte, un **questionnaire de profi
 | « Sur une application de rencontre, qu'est-ce qui pèse le plus dans votre décision ? » | **39** sur 50 : photos et biographie à parts égales · **10** : les photos seules · **1** : la biographie seule |
 | « Le profil Instagram d'un homme compte-t-il dans votre décision d'engager la conversation ? » | **94 %** le jugent pertinent (24 « compte assurément », 23 « compte modérément », 3 « ne compte pas ») |
 
-**Comment lire ces chiffres.** Ce sont des **opinions déclarées** par 50 évaluatrices, recueillies par questionnaire — la deuxième question autorisait explicitement une réponse par défaut pour les personnes n'ayant jamais utilisé d'application de rencontre. Ils ne mesurent **aucun comportement réel** : ni taux de swipe observé, ni durée de conversation, ni issue de rencontre. Ils contextualisent la problématique à l'origine du produit — l'écart perçu dans la qualité de sélection des photographies — et n'entrent dans aucune étape de la modélisation.
+Ces résultats soulignent l'importance accordée aux photographies et à la présentation visuelle par les participantes dans le contexte des rencontres en ligne. Ils rejoignent les conclusions de travaux antérieurs sur le rôle des photographies dans la formation des premières impressions sur les applications de rencontre. Ces résultats restent toutefois déclaratifs et doivent être interprétés avec prudence compte tenu de la taille limitée du panel, composé de 50 femmes.
+
+> **Référence.** Van der Zanden, T., Mos, M. B. J., Schouten, A. P. et Krahmer, E. (2022). *What People Look at in Multimodal Online Dating Profiles: How Pictorial and Textual Cues Affect Impression Formation*. *Communication Research*, 49(6), 863–890. https://doi.org/10.1177/0093650221995316
+>
+> Cette étude montre notamment que les photographies attirent plus fréquemment l'attention initiale, tout en confirmant que les informations visuelles et textuelles participent toutes deux à la formation des impressions.
 
 ---
 
-## 3. Étude expérimentale : jugement humain et LLM
+## 3. Étude expérimentale — Comparaison des perceptions humaines et des évaluations LLM
 
-L'étude a été réalisée en **2025**. Sa question était la suivante : un LLM peut-il se substituer aux évaluateurs humains pour noter une photographie de profil ?
+L'étude a été réalisée en **2025**. Elle constitue un travail de recherche distinct de la collecte d'évaluations utilisée pour entraîner le modèle ([section 4](#4-collecte-des-données-et-contrôle-qualité)) : elle documente l'écart entre la perception des hommes et celle des femmes sur des photographies masculines, et les limites des LLM comme évaluateurs. C'est ce double constat qui a justifié l'approche statistique retenue pour magneticAI — des LLM pour **décrire** les images, des évaluations humaines pour **déterminer** les scores.
 
-### Dispositif
+### Objectifs de l'étude
+
+1. Déterminer si les hommes comprennent correctement ce que les femmes trouvent attractif sur les photographies masculines.
+2. Étudier les différences de préférences selon l'âge et la région géographique des participantes.
+3. Évaluer la perception qu'ont les femmes de la capacité des hommes à sélectionner leurs photographies.
+4. Déterminer si les LLM peuvent reproduire fidèlement les évaluations humaines.
+
+### Protocole expérimental
 
 | Élément | Valeur |
 |---|---|
-| Participants au départ | plus de 200 |
-| Participants retenus | 184 |
-| Répartition | 100 femmes, 84 hommes |
-| Photographies évaluées par participant | 22 |
+| Participants initialement recrutés | plus de 200 |
+| Participants retenus après contrôle qualité | 184 |
+| Femmes | 100 |
+| Hommes | 84 |
+| Âge des participants | 18 à 50 ans |
+| Âge médian des femmes | 27 ans |
+| Nombre final de photographies | 22 |
+| Échelle de notation | 1 à 10 |
 | LLM comparés | ChatGPT-4 et Grok-3 |
-| Méthodes statistiques | scores Z, modèles statistiques mixtes sous R |
-| Résultat principal | surnotation d'environ 1,3 point par les LLM étudiés |
 
-J'ai personnellement animé plus de la moitié des passations auprès des participantes féminines, ce qui a permis de contrôler le déroulement du protocole sur le terrain.
+Les 22 photographies représentaient **le même individu** dans différentes situations. Le protocole comportait initialement 19 photographies ; trois ont été ajoutées au cours de l'étude, ce qui explique l'absence de certaines évaluations chez les premiers participants.
 
-### Pourquoi standardiser les notes
+Les deux groupes ne suivaient pas la même consigne. Les **femmes** évaluaient l'attractivité perçue des photographies. Les **hommes** estimaient la manière dont ces mêmes photographies seraient évaluées par les femmes, et non ce qu'ils appréciaient personnellement. Les femmes ont en outre répondu à quelques questions de profil — lieu de résidence, origine des parents, âge, signe astrologique, type de personnalité en relation — destinées à repérer d'éventuels facteurs d'influence. La question sur l'origine familiale étant apparue tard dans le protocole, ses données sont incomplètes.
 
-Les notes brutes ne sont pas directement comparables d'un participant à l'autre : chacun peut utiliser l'échelle de manière différente (niveau moyen de sévérité, amplitude des écarts). Le **score Z** ramène chaque note à un écart à la moyenne exprimé en écarts-types, ce qui rend les jugements comparables entre participants avant toute agrégation ou comparaison.
+### Recrutement et contrôle qualité
 
-### Pourquoi des modèles mixtes
+Les participants ont été recrutés par le réseau personnel et professionnel de l'équipe, ainsi que par recommandation de participants précédents. Le recrutement par publicité sur les réseaux sociaux ou par système de parrainage assorti d'incitations financières a été écarté : il visait des réponses sérieuses et facilitait les échanges directs avec les participants.
 
-Chaque participant évalue 22 photographies : les données comportent des **mesures répétées**, et les observations ne sont donc pas indépendantes, puisque plusieurs notes proviennent d'un même participant et que plusieurs participants peuvent évaluer une même photographie. Une régression classique traiterait ces observations comme indépendantes et sous-estimerait l'incertitude. Un **modèle mixte** distingue les effets fixes — ce que l'on cherche à estimer — des effets aléatoires, qui absorbent l'hétérogénéité entre participants et entre photographies.
+J'ai personnellement animé **plus de 50 passations** auprès des participantes féminines — soit plus de la moitié des 100 participantes — pour répondre à leurs questions, recueillir leurs commentaires et améliorer progressivement le protocole. Cette méthode constitue un **recrutement non probabiliste** : elle privilégie la qualité de la passation, pas la représentativité statistique de l'échantillon.
 
-### Conclusion retenue
+### Composition géographique de l'échantillon
 
-Les LLM étudiés ne se comportent pas comme des évaluateurs humains substituables : ils surnotent d'environ 1,3 point. Ce résultat a motivé le choix d'utiliser les LLM pour **décrire** les images plutôt que pour **déterminer** les scores. Aucun test statistique, p-value ou intervalle de confiance n'est avancé ici.
+| Groupe | Femmes | Hommes |
+|---|---:|---:|
+| Amérique latine | 54 | 39 |
+| Pays occidentaux, selon la classification du rapport | 46 | 45 |
+| Total | 100 | 84 |
+
+Ces deux regroupements visent à éviter une fragmentation excessive de l'échantillon en sous-groupes nationaux trop petits pour être exploitables. Ils ne doivent pas être confondus avec les groupes d'origine familiale utilisés ultérieurement dans les modèles spécialisés du panel des 50 évaluatrices ([docs/statistical-segmentation.md](docs/statistical-segmentation.md)).
+
+### Méthodes statistiques
+
+**Comparaison des moyennes.** Les notes moyennes attribuées à chaque photographie sont comparées selon le sexe, l'âge et la région géographique des participantes.
+
+**Standardisation par scores Z.** Les notes brutes ne sont pas directement comparables d'un participant à l'autre : chacun peut utiliser l'échelle de manière différente, en niveau de sévérité comme en amplitude des écarts. Le score Z ramène chaque note à un écart à la moyenne exprimé en écarts-types :
+
+$$
+z_{ij} = \frac{x_{ij}-\bar{x}_i}{s_i}
+$$
+
+où $x_{ij}$ est la note du participant $i$ sur la photographie $j$, $\bar{x}_i$ la moyenne de ses notes et $s_i$ son écart-type. La standardisation rend les **préférences relatives** comparables malgré ces différences d'usage de l'échelle. Le rapport documente un centrage sur la moyenne des notes du participant, exprimé en écarts-types ; aucun niveau de précision supplémentaire n'est attribué au code historique.
+
+**Modèles à effets mixtes.** Chaque participant évalue 22 photographies : les données comportent des **mesures répétées**, et les observations ne sont donc pas indépendantes, puisque plusieurs notes proviennent d'un même participant et que plusieurs participants évaluent une même photographie. Les modèles mixtes prennent en compte les différences entre groupes tout en modélisant cette dépendance : les effets aléatoires absorbent l'hétérogénéité entre participants et entre photographies. Le rapport indique que leurs résultats ont permis de regrouper les évaluatrices entre elles, sans distinction de région ni de groupe d'âge, pour poursuivre la comparaison avec les évaluations masculines. Ni p-value, ni intervalle de confiance, ni formule explicite du modèle mixte ne sont publiés dans le rapport de l'étude ; aucun n'est reproduit ici.
+
+### Résultats principaux
+
+| Indicateur | Résultat |
+|---|---:|
+| Évaluations masculines suffisamment proches des évaluations féminines | 68 % |
+| Évaluations masculines éloignées des évaluations féminines | 32 % |
+| Capacité des hommes à sélectionner leurs photos, évaluée par les 100 femmes | 5,4/10 |
+| Note moyenne des photographies — femmes d'Amérique latine | 6,4/10 |
+| Note moyenne des photographies — femmes du groupe occidental | 5,9/10 |
+| Photographies présentant un écart moyen absolu de score Z supérieur à 0,25 entre régions | 8 sur 22 |
+| Photographies présentant un écart moyen absolu de score Z supérieur à 0,25 entre groupes d'âge | 7 sur 22 |
+| Écart moyen absolu des scores Z entre régions | 0,22 |
+| Écart moyen absolu des scores Z entre groupes d'âge | 0,20 |
+
+Le seuil de **0,25** est un **critère descriptif** défini dans le cadre de l'étude ; ce n'est pas un seuil de significativité statistique.
+
+### Mesure de l'écart entre les perceptions masculines et féminines
+
+La comparaison des seules moyennes masculines et féminines risquait de masquer les erreurs individuelles d'appréciation : deux hommes peuvent s'écarter de la moyenne féminine dans des sens opposés, et l'amplitude de la dispersion féminine n'entrait pas dans la comparaison.
+
+Pour chaque évaluation masculine, l'écart absolu entre la note estimée par l'homme et la moyenne des notes féminines a donc été comparé à l'écart-type des notes féminines :
+
+$$
+D_{ij} = \lvert x_{ij}^{H}-\bar{x}_j^{F}\rvert - s_j^{F}
+$$
+
+où $x_{ij}^{H}$ est la note attribuée par l'homme $i$ à la photographie $j$, $\bar{x}_j^{F}$ la note moyenne attribuée par les femmes à cette photographie et $s_j^{F}$ l'écart-type des évaluations féminines. Un écart inférieur à un écart-type était considéré comme suffisamment proche des évaluations féminines.
+
+Cette mesure donne **32 %** d'évaluations masculines dépassant la marge définie. Il s'agit de 32 % des **évaluations analysées**, et non de 32 % des participants masculins. C'est un **indicateur descriptif de concordance**, pas un test statistique de significativité.
+
+### Comparaison des LLM avec les évaluations humaines
+
+ChatGPT-4 et Grok-3 ont été comparés aux notes moyennes attribuées par le panel de femmes de l'étude. Les écarts observés ont motivé le choix d'une **architecture hybride** :
+
+- les LLM identifient et classifient les caractéristiques visuelles ;
+- les évaluations humaines constituent la base de l'apprentissage statistique ;
+- le modèle Elastic Net estime la contribution de chaque caractéristique.
+
+L'écart historiquement rapporté est d'environ **1,3 point** de surnotation par les LLM étudiés. Cette valeur provient du rapport interne de synthèse du projet : le rapport de l'étude confirme l'existence des écarts entre les LLM et les évaluatrices, mais ne publie pas ce chiffre. Les conclusions portent sur ChatGPT-4 et Grok-3, dans leur état à l'époque de l'étude ; elles ne se généralisent pas aux modèles d'intelligence artificielle actuels.
+
+### Limites de l'étude
+
+Il s'agit d'une **étude exploratoire** : 184 participants recrutés de manière non probabiliste, et 22 photographies d'un même individu. Elle ne doit pas être confondue avec le dataset de 500 photographies et les 19 516 évaluations humaines utilisés pour entraîner l'Elastic Net.
+
+Deux questionnaires distincts ont produit deux chiffres distincts : les 100 femmes de l'étude ont attribué **5,4 / 10** à la capacité des hommes à sélectionner leurs photographies, tandis que les 50 évaluatrices du panel de collecte ont déclaré **4,3 / 10** sur une question voisine. Ces deux dispositifs sont indépendants et leurs chiffres ne se somment pas.
 
 > **Articulation des deux dispositifs.** L'étude expérimentale (184 participants, 22 photographies chacun) et la collecte d'évaluations utilisée pour entraîner le modèle ([section 4](#4-collecte-des-données-et-contrôle-qualité), 50 évaluatrices, 19 516 évaluations) sont documentées séparément. Leur recouvrement éventuel — en particulier entre les 50 évaluatrices et les 100 femmes de l'étude — reste à préciser.
 
@@ -194,6 +275,27 @@ La variable cible du modèle est la note moyenne par photographie, issue d'une c
 | Note moyenne globale | 2,67 / 5 |
 | Note moyenne par photographie — extrêmes | 1,24 (la moins bien notée) à 4,18 (la mieux notée) |
 | Rémunération | 0,20 $ par photographie évaluée |
+
+### Diversification du corpus photographique
+
+Les 500 photographies ont été sélectionnées de manière à couvrir une diversité importante de caractéristiques visuelles :
+
+- l'âge apparent et les origines ethniques des hommes photographiés ;
+- les morphologies ;
+- les expressions faciales et les sourires ;
+- la direction du regard ;
+- les orientations du visage et du corps ;
+- les postures ;
+- les tenues vestimentaires et les accessoires ;
+- les types de cadrage et les angles de caméra ;
+- les conditions d'éclairage ;
+- les environnements et les localisations ;
+- les situations sociales ;
+- les activités, les sports et les loisirs représentés.
+
+Cette stratégie visait à **maximiser la diversité informationnelle du dataset** : couvrir un grand nombre de modalités, et faciliter l'identification des caractéristiques les plus fortement associées aux évaluations humaines. Elle réduit également le risque que certaines caractéristiques soient **systématiquement observées ensemble**, situation qui complique l'estimation de leurs contributions respectives — voir [la gestion de la multicolinéarité](#gestion-de-la-multicolinéarité-et-regroupement-des-caractéristiques).
+
+Cette sélection n'est **ni un échantillonnage aléatoire, ni un échantillon représentatif** de l'ensemble de la population masculine : elle vise la couverture de l'espace des caractéristiques, pas la reproduction des proportions observées dans une population.
 
 ### Contraintes de passation
 
@@ -273,6 +375,24 @@ L'échelle de 1 à 5 est celle de la **collecte**. L'application, elle, affiche 
 
 La particularité de ce projet tient au fait qu'**aucun jeu de données de variables n'existait au départ**. Contrairement à un projet classique construit à partir d'un dataset préexistant, il a fallu identifier, définir, structurer et affiner les variables explicatives avant toute modélisation.
 
+### Un processus itératif, en Human-in-the-Loop
+
+La construction des variables n'a pas consisté à définir une liste de questions une seule fois, puis à demander à un LLM d'analyser les photographies. Elle a procédé par **cycles successifs associant intelligence artificielle et expertise humaine** :
+
+1. **Observation** des photographies et identification des caractéristiques visuelles potentiellement pertinentes ;
+2. **Création** des questions et des listes de labels possibles ;
+3. **Rédaction de prompts** destinés à Claude pour attribuer les labels aux photographies correspondantes ;
+4. **Vérification humaine** des classifications produites par le LLM ;
+5. **Identification et correction** des erreurs de labellisation ;
+6. **Modification des prompts** : clarification des définitions, amélioration des règles de classification ;
+7. **Découverte de nouvelles caractéristiques** insuffisamment représentées dans la taxonomie existante ;
+8. **Création, regroupement, fragmentation ou suppression** de labels, selon les critères de sélection ci-dessous ;
+9. **Réitération** du processus, pour améliorer progressivement la qualité de la classification et la pertinence statistique des variables.
+
+**La dimension Human-in-the-Loop.** L'intervention humaine ne servait pas seulement à corriger les erreurs du LLM : elle améliorait aussi le système de prompts et enrichissait la taxonomie. L'audit humain constituait donc à la fois un **mécanisme de contrôle qualité** et un **mécanisme d'amélioration du système de labellisation**.
+
+Ce qui est documenté ici est le **protocole** de ces cycles, pas leur performance mesurée : aucune version précise de Claude, aucune métrique de précision et aucun taux de correction n'est publié.
+
 ### Familles de caractéristiques
 
 Les labels se répartissent en neuf familles :
@@ -315,6 +435,35 @@ Lorsqu'une catégorie manque d'homogénéité, quatre stratégies sont mobilisab
 - **Fragmenter** un label en sous-catégories plus précises ;
 - **Supprimer** les variables redondantes ou peu pertinentes.
 
+### Gestion de la multicolinéarité et regroupement des caractéristiques
+
+La multicolinéarité constituait une difficulté importante du projet, en raison du nombre de variables explicatives et de la coexistence fréquente de plusieurs caractéristiques sur une même photographie. Elle apparaît lorsque plusieurs variables explicatives sont fortement liées : leurs contributions individuelles deviennent difficiles à estimer, les coefficients se compensent et varient d'un échantillon à l'autre.
+
+**Un exemple pédagogique fictif.** Supposons que quatre photographies montrent un homme posant devant une voiture de luxe, et qu'elles obtiennent des notes relativement élevées. Les hommes présents sur ces photographies portent également des vêtements élégants ou des accessoires haut de gamme. Il devient alors difficile de déterminer si les évaluations favorables sont principalement associées à la voiture, à la tenue vestimentaire, aux accessoires ou à leur combinaison. Le problème est particulièrement marqué lorsque le dataset contient trop peu de photographies permettant d'observer séparément ces caractéristiques : des hommes élégamment habillés sans voiture de luxe, ou des hommes posant devant une voiture de luxe sans tenue particulièrement élégante. Cet exemple est **fictif** ; il illustre une difficulté réellement rencontrée durant le développement du modèle.
+
+### Exemple réel de regroupement de labels
+
+La variable suivante, effectivement utilisée dans magneticAI, regroupe plusieurs caractéristiques visuelles susceptibles d'évoquer une aisance financière :
+
+`Are_there_signs_that_Reveal_the_Man_Has_a_Lot_of_MoneyExpensive._jewelry_accessories_outfit`
+
+- bijoux haut de gamme ;
+- accessoires coûteux ;
+- sacs de marque ;
+- tenues vestimentaires coûteuses ou de marque.
+
+Le nombre d'observations ne permettait pas toujours d'estimer avec suffisamment de stabilité la contribution individuelle de chacun de ces éléments. Ces caractéristiques peuvent apparaître ensemble et relèvent d'une même thématique visuelle : leur regroupement représentait un **signal commun** tout en limitant la fragmentation excessive du dataset.
+
+Cette démarche relevait d'un arbitrage entre :
+
+- la **granularité** des variables ;
+- le **nombre d'observations** disponibles ;
+- la **redondance** entre labels ;
+- la **stabilité** des coefficients ;
+- l'**interprétabilité** des résultats.
+
+Le regroupement de variables est **complémentaire** de la régularisation Elastic Net ([section 8](#8-modélisation-statistique--elastic-net)) : il ne garantit pas la disparition de toute multicolinéarité, mais il permet de limiter certaines redondances dès l'étape de Feature Engineering.
+
 ### Variables fixes et variables changeables
 
 Les variables explicatives se répartissent en deux groupes, selon que l'utilisateur peut ou non agir dessus :
@@ -332,7 +481,7 @@ Seules les variables changeables font l'objet d'une restitution à l'utilisateur
 
 ## 6. Labellisation automatisée par LLM — Prompt Engineering
 
-Les labels sont produits automatiquement par l'API Gemini, qui analyse visuellement chaque photographie.
+Les labels de l'application sont produits automatiquement par l'**API Gemini**, qui analyse visuellement chaque photographie. Ce pipeline automatisé est distinct du travail de labellisation mené avec **Claude** pendant la construction de la taxonomie ([section 5](#5-découverte-et-construction-des-labels--feature-engineering)) : Claude y servait à attribuer les labels aux photographies et à développer les prompts, Gemini API à industrialiser la chaîne de production.
 
 ### Pipeline de labellisation
 
@@ -428,7 +577,7 @@ où $y_i$ est la note moyenne de la photographie $i$, $x_i$ le vecteur de ses va
 
 ### Pourquoi une régression linéaire classique ne suffit pas
 
-Avec 344 variables candidates pour 500 observations, une régression linéaire non pénalisée reste techniquement estimable, mais elle pose trois problèmes. Les **variables explicatives sont corrélées entre elles** — c'est la multicolinéarité : deux labels qui se recouvrent reçoivent des coefficients qui se compensent, ce qui les rend instables d'un échantillon à l'autre. Le nombre de variables reste **dans le même ordre de grandeur que le nombre d'observations**, ce qui augmente fortement la variance des estimations. Enfin, rien ne **sélectionne** les variables : toutes reçoivent un coefficient, y compris celles qui n'apportent rien.
+Avec 344 variables candidates pour 500 observations, une régression linéaire non pénalisée reste techniquement estimable, mais elle pose trois problèmes. Les **variables explicatives sont corrélées entre elles** — c'est la multicolinéarité, documentée en [section 5](#gestion-de-la-multicolinéarité-et-regroupement-des-caractéristiques) : deux labels qui se recouvrent reçoivent des coefficients qui se compensent, ce qui les rend instables d'un échantillon à l'autre. Le nombre de variables reste **dans le même ordre de grandeur que le nombre d'observations**, ce qui augmente fortement la variance des estimations. Enfin, rien ne **sélectionne** les variables : toutes reçoivent un coefficient, y compris celles qui n'apportent rien.
 
 ### Lasso, Ridge et rôle de alpha
 
@@ -834,7 +983,7 @@ La répartition des rôles entre la cofondation, le pilotage data et le dévelop
 **Limites.**
 
 - **Métriques en échantillon.** Le R², le R² ajusté et le RMSE sont calculés sur les données d'ajustement ; la validation croisée a servi à choisir lambda, pas à estimer une performance hors échantillon. La capacité de généralisation du modèle n'est donc pas démontrée par ces chiffres.
-- **Nature observationnelle.** Les associations estimées ne démontrent aucune causalité ; aucune expérimentation contrôlée n'a été conduite.
+- **Nature observationnelle.** Les coefficients représentent des associations statistiques estimées entre les caractéristiques visuelles et les évaluations humaines, et non des effets causaux démontrés.
 - **Mesure indirecte.** La note moyenne agrège des jugements portés sur des photographies ; elle ne mesure aucun comportement réel de swipe.
 - **Périmètre de l'échantillon.** Le modèle repose sur 500 photographies et 50 évaluatrices, dont 80 % américaines et 20 % canadiennes ; sa validité externe n'est pas établie.
 - **Dépendance au LLM de labellisation.** Les labels dépendent du modèle, du prompt et du vocabulaire contrôlé. Une évolution de l'un de ces éléments peut modifier les variables produites, sans que le modèle statistique en soit informé.

@@ -160,7 +160,7 @@ dans ce projet, répondent mieux à la question posée.
 
 Les modèles mixtes sont d'ailleurs déjà utilisés dans ce projet, mais pour un autre
 objet : l'étude expérimentale comparant jugement humain et LLM
-([section 3](../README.md#3-étude-expérimentale--jugement-humain-et-llm)) repose
+([section 3](../README.md#3-étude-expérimentale--comparaison-des-perceptions-humaines-et-des-évaluations-llm)) repose
 sur une standardisation par scores Z et sur des modèles mixtes, précisément parce
 que les évaluatrices ne notent pas toutes les mêmes photographies.
 
