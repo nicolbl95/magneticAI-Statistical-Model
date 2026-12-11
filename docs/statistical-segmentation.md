@@ -177,11 +177,14 @@ plausibles et dignes d'investigation — plutôt qu'**estimatif**.
    sous-échantillon de 16 ou 17 évaluatrices est techniquement possible avec la
    même chaîne `glmnet` : la procédure de personnalisation par public cible ne
    bute sur aucun obstacle d'implémentation.
-2. **Un ordre de grandeur du coût.** En dessous d'une trentaine de participantes,
-   les coefficients deviennent instables au point que les contrastes ne peuvent
-   plus être distingués du bruit. Cette observation borne ce qu'une démarche de
+2. **Une confirmation du coût statistique.** Réduire le panel à 16 ou 17
+   participantes rend les coefficients moins stables et les contrastes plus
+   difficiles à distinguer du bruit. Cette observation borne ce qu'une démarche de
    personnalisation peut promettre : il faut un volume de notes propre au public
-   cible pour que la spécialisation signifie quelque chose.
+   cible pour que la spécialisation signifie quelque chose. Aucun seuil
+   d'effectif en dessous duquel la spécialisation deviendrait inutilisable n'est
+   établi ici : une telle valeur dépendrait du nombre de labels, de leur
+   fréquence et de la variance résiduelle, et ne se décrète pas.
 3. **Une question laissée ouverte.** L'hétérogénéité observée sur certains labels
    est-elle réelle ? Y répondre suppose un panel plus large, un plan de collecte
    équilibré entre photographies, et l'une des trois approches de la section 6.

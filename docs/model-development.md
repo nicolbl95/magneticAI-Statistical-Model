@@ -86,7 +86,7 @@ un même objectif de prédiction. Elles diffèrent sur trois points structurels.
 |---|---|---|
 | **Cible du second modèle** | une grandeur estimée, non observée | la note moyenne observée |
 | **Séparation fixes / changeables** | une contrainte d'estimation | conservée, mais comme couche de **restitution produit** |
-| **Additivité des contributions** | répartie sur deux modèles, donc sur deux constantes et deux régularisations | une seule somme, lisible ligne à ligne |
+| **Lecture des contributions** | répartie sur deux modèles, donc sur deux constantes et deux régularisations | une seule somme, lisible ligne à ligne |
 | **Choix de lambda** | deux sélections indépendantes, la seconde sur les résidus | une sélection unique sur la cible |
 
 Le dernier point est le plus subtil. Dans une estimation conjointe, la validation
@@ -116,15 +116,17 @@ Cinq limites, de portée inégale.
    estimateur.
 3. **L'incertitude n'est pas reportée.** Les statistiques du second modèle — et
    a fortiori toute lecture de ses coefficients — ignorent que sa cible est elle-même
-   estimée. Une intervalle construit au second étage ne couvre pas l'incertitude du
+   estimée. Un intervalle construit au second étage ne couvre pas l'incertitude du
    premier. Ce point est aggravé par la régularisation, dont le biais n'est jamais
    corrigé par les sorties de `glmnet`.
-4. **Double shrinkage.** Avec `alpha = 0,5` à chaque étape, la pénalité est
+4. **Double réduction des coefficients.** Avec `alpha = 0,5` à chaque étape, la
+   pénalité est
    appliquée deux fois, sur deux cibles différentes. La réduction des coefficients
    ne correspond plus à un seul compromis biais / variance identifié par une seule
    validation croisée.
-5. **Perte d'additivité côté produit.** L'application affiche des facteurs
-   favorables et défavorables, c'est-à-dire une décomposition de la prédiction.
+5. **Complexification de l'interprétation des contributions.** L'application affiche
+   des facteurs favorables et défavorables, c'est-à-dire une décomposition de la
+   prédiction.
    Avec deux constantes, deux jeux de coefficients et deux régularisations, cette
    décomposition devient plus difficile à justifier : la contribution d'un label
    changeable dépend de ce que le modèle 1 a retenu, et non plus seulement de son
@@ -177,9 +179,10 @@ permettent pas de documenter.
 - toute comparaison chiffrée entre les deux architectures ;
 - la liste complète des 34 et 61 variables.
 
-Les seules valeurs de ce document qui soient issues d'un calcul sont celles de
-section 3 et 4, qui relèvent de la propriété statistique des estimateurs, et non
-des données du projet.
+Les formules de la section 2 sont des écritures générales de la résidualisation ;
+les analyses des sections 3 et 4 relèvent des propriétés statistiques des
+estimateurs pénalisés. **Aucune valeur chiffrée de ce document ne provient d'un
+calcul sur les données du projet.**
 
 ---
 

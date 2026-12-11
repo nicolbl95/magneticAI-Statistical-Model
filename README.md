@@ -101,9 +101,6 @@ magneticAI-Statistical-Model/
     └── figures/                         # trois figures versionnées, affichées dans examples/README.md
 ```
 
-`examples/output/`, où le script écrit ses six figures, est volontairement absent
-du versionnement : ce sont des artefacts régénérables.
-
 ---
 
 ## 2. Problématique scientifique
@@ -139,8 +136,6 @@ Chaque évaluatrice a complété, avant la collecte, un **questionnaire de profi
 | « Le profil Instagram d'un homme compte-t-il dans votre décision d'engager la conversation ? » | **94 %** le jugent pertinent (24 « compte assurément », 23 « compte modérément », 3 « ne compte pas ») |
 
 **Comment lire ces chiffres.** Ce sont des **opinions déclarées** par 50 évaluatrices, recueillies par questionnaire — la deuxième question autorisait explicitement une réponse par défaut pour les personnes n'ayant jamais utilisé d'application de rencontre. Ils ne mesurent **aucun comportement réel** : ni taux de swipe observé, ni durée de conversation, ni issue de rencontre. Ils contextualisent la problématique à l'origine du produit — l'écart perçu dans la qualité de sélection des photographies — et n'entrent dans aucune étape de la modélisation.
-
-La distinction avec le paragraphe ci-dessus est donc intentionnelle : les opinions déclarées sur le swipe ne sont pas des mesures du swipe.
 
 ---
 
@@ -886,28 +881,15 @@ Rscript examples/elastic_net_demo.R
 
 Le script est déterministe : une unique graine est posée en tête de fichier et deux exécutions successives produisent des sorties identiques. Les figures PNG sont écrites dans `examples/output/`, répertoire non versionné car régénérable.
 
-### Résultats de la dernière exécution
+### Ce que la démonstration vérifie
 
-Exécutée sous R 3.6.1 avec glmnet 4.1.8, sur 53 variables indicatrices issues de 400 photographies d'entraînement et 100 de test.
+**L'absence de fuite de données ne se déduit pas des résultats.** Un ordre de RMSE conforme à l'attente — ajustement, validation croisée, test — se retrouve aussi dans des protocoles qui fuient, et un protocole correct peut produire un ordre désordonné par simple hasard d'échantillonnage. La validité s'établit donc par le protocole : le script exécute **dix assertions**, et l'exécution échoue si l'une d'elles tombe — jeux disjoints et exhaustifs, niveaux de facteurs figés sur l'entraînement seul, validation croisée appelée sur `X_train`/`y_train`, `lambda.min` lu sur la courbe croisée interne, schéma de colonnes identique, indicatrices 0/1, cible absente des variables explicatives, chaque colonne dérivable des seuls labels.
 
-| Métrique | Valeur | Nature |
-|---|---|---|
-| RMSE — ajustement | 0,3472 | in-sample |
-| RMSE — validation croisée | 0,3887 | interne à l'entraînement |
-| **RMSE — test** | **0,4195** | **hors échantillon** |
-| **MAE — test** | **0,3261** | **hors échantillon** |
-| R² — ajustement | 0,7836 | in-sample |
-| **R² — test** | **0,6031** | **hors échantillon** |
-| Référence naïve, RMSE test | 0,6751 | moyenne du jeu d'entraînement |
-| Coefficients non nuls / mis à zéro | 49 / 4 | sur 53 variables |
+**Les prédictions ne sont pas bornées.** Une régression linéaire ne garantit pas de rester dans le support de la cible, et deux prédictions de test dépassent 5 sur l'échelle de 1 à 5. Les métriques publiées sont celles du modèle **brut** ; une démonstration secondaire d'écrêtage `pmin(5, pmax(1, .))` est présentée à part, comme option de présentation et non comme étape d'estimation. Elle ne reproduit aucune transformation propriétaire de magneticAI.
 
-**Sur l'absence de fuite de données.** L'ordre des trois RMSE — ajustement, validation croisée, test — **n'est pas une preuve** d'un protocole sain. Un ordre conforme à l'attente se retrouve aussi dans des protocoles qui fuient, et un protocole correct peut produire un ordre désordonné par simple hasard d'échantillonnage. L'absence de contamination s'établit par construction, puis se vérifie dans le code : le script exécute dix assertions, et l'exécution échoue si l'une d'elles échoue — jeux disjoints et exhaustifs, niveaux de facteurs figés sur l'entraînement seul, validation croisée appelée sur `X_train`/`y_train`, `lambda.min` lu sur la courbe croisée interne, schéma de colonnes identique, indicatrices 0/1, cible absente des variables explicatives, et chaque colonne dérivable des seuls labels. Le détail figure dans [examples/README.md](examples/README.md#ce-que-le-script-met-en-œuvre).
+**Trois figures sont versionnées** dans `examples/figures/` et affichées dans [examples/README.md](examples/README.md#trois-figures-de-la-démonstration) : la courbe de validation croisée, le chemin de régularisation avec le nombre de coefficients non nuls, et la décomposition d'une prédiction. Les résultats se consultent donc sans installer R ; les six figures restent régénérables en local dans `examples/output/`.
 
-**Prédictions non bornées.** Une régression linéaire ne garantit pas que ses prédictions restent dans le support de la cible : deux prédictions de test dépassent 5 sur l'échelle de 1 à 5, la plus haute atteignant 5,18. Les métriques du tableau ci-dessus sont celles du modèle **brut**. Une démonstration secondaire, présentée à part, applique `pmin(5, pmax(1, .))` et en donne les effets ; l'écrêtage est une **option de présentation**, pas une étape d'estimation, et ne reproduit aucune transformation propriétaire de magneticAI. Les métriques principales n'ont pas été remplacées.
-
-**Figures publiées.** Sur les six figures produites par l'exécution, trois sont versionnées dans `examples/figures/` et affichées dans [examples/README.md](examples/README.md#trois-figures-de-la-démonstration) : la courbe de validation croisée, le chemin de régularisation avec le nombre de coefficients non nuls, et la décomposition d'une prédiction. Un recruteur peut donc consulter ces résultats sans installer R. Les six figures restent régénérables en local dans `examples/output/`, répertoire non versionné.
-
-La démonstration réduit le RMSE de test de **37,9 %** par rapport à la moyenne des notes d'entraînement.
+**[examples/README.md](examples/README.md)** donne la configuration complète, la table des métriques, la comparaison avec la référence naïve, la décomposition numérique d'une prédiction et les limites de la simulation. Ces résultats appartiennent à la démonstration : ils ne sont pas mis en avant ici, puisqu'ils ne mesurent rien du modèle de production.
 
 ---
 
@@ -922,6 +904,3 @@ Les développements méthodologiques qui ne relèvent pas de la présentation sy
 | **[docs/statistical-segmentation.md](docs/statistical-segmentation.md)** | Quatre modèles spécialisés, constitution des groupes d'âge, lectures exploratoires, limites, et trois voies méthodologiques alternatives | évaluer ce qu'une segmentation de panel peut et ne peut pas établir |
 
 Ces documents ne publient ni les rapports originaux, ni les données individuelles, ni le code historique, ni la table complète des coefficients. Ils prolongent les sections [2](#2-problématique-scientifique), [4](#4-collecte-des-données-et-contrôle-qualité), [5](#5-découverte-et-construction-des-labels--feature-engineering), [8](#8-modélisation-statistique--elastic-net), [9](#9-ajustement-des-coefficients-selon-les-effectifs), [10](#10-résultats-statistiques-et-interprétabilité) et [12](#12-présentation-des-applications).
-
-
-Le tableau complet, la décomposition de prédiction et les limites figurent dans [examples/README.md](examples/README.md).

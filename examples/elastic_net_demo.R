@@ -689,9 +689,10 @@ pred_test  <- as.numeric(predict(fit, newx = X_test,  s = "lambda.min"))
 pred_naif_train <- rep(mean(y_train), length(y_train))
 pred_naif_test  <- rep(mean(y_train), length(y_test))
 
-# lambda.1se : valeur la plus régularisée dont l'erreur croisée reste à moins
-# d'un écart-type du minimum. Reportée en diagnostic secondaire, elle n'est pas
-# le modèle retenu.
+# lambda.1se : valeur la plus régularisée dont l'erreur croisée moyenne reste à
+# moins d'une erreur standard du minimum. fit$cvsd est cette erreur standard :
+# l'écart-type des erreurs entre les 10 plis, divisé par racine(10). Reportée en
+# diagnostic secondaire, elle n'est pas le modèle retenu.
 pred_1se_test <- as.numeric(predict(fit, newx = X_test, s = "lambda.1se"))
 
 mesures <- data.frame(
@@ -873,22 +874,30 @@ cat("  brut. L'écrêtage est une option de présentation, pas une étape d'esti
 # Figure 3 — courbe de validation croisée
 #
 # Dessinée à la main plutôt qu'avec plot.cv.glmnet, pour garder la maîtrise des
-# couleurs et des annotations. La courbe est tracée en coordonnées log(lambda),
-# avec les barres d'erreur +/- 1 écart-type de l'erreur croisée. Les deux
-# verticales marquent lambda.min (retenu) et lambda.1se (diagnostic).
+# couleurs et des annotations. La courbe est tracée en coordonnées log(lambda).
 #
+# fit$cvm est l'erreur quadratique MOYENNE croisée, pas un RMSE : elle est
+# racine-transformée ici pour que l'ordonnée corresponde directement au RMSE
+# croisé imprimé en console. La racine étant monotone, l'intervalle
+# [cvm - cvsd, cvm + cvsd] reste exact après transformation, seulement asymétrique.
+# fit$cvsd est une erreur standard (écart-type entre plis / racine(nfolds)).
+#
+# Les deux verticales marquent lambda.min (retenu) et lambda.1se (diagnostic).
 # Cette figure montre la sélection de l'hyperparamètre, pas une performance : la
 # courbe est calculée sur le seul jeu d'entraînement, le test n'y apparaît pas.
 png(file.path(dossier_sortie, "03_validation.png"), width = 1100, height = 760, res = 110)
 cadre()
 
 lx <- log(fit$lambda)
-plot(lx, fit$cvm, type = "n", xlab = "Log(lambda)", ylab = "RMSE croisée",
-     ylim = range(cbind(fit$cvm - fit$cvsd, fit$cvm + fit$cvsd)),
+cv_rmse  <- sqrt(fit$cvm)
+cv_bas   <- sqrt(pmax(0, fit$cvm - fit$cvsd))
+cv_haut  <- sqrt(fit$cvm + fit$cvsd)
+plot(lx, cv_rmse, type = "n", xlab = "Log(lambda)", ylab = "RMSE croisée",
+     ylim = range(cbind(cv_bas, cv_haut)),
      main = "Validation croisée sur le jeu d'entraînement seul")
-arrows(lx, fit$cvm - fit$cvsd, lx, fit$cvm + fit$cvsd, code = 3, angle = 90,
+arrows(lx, cv_bas, lx, cv_haut, code = 3, angle = 90,
        length = 0.012, col = gris)
-lines(lx, fit$cvm, col = or, lwd = 2.5)
+lines(lx, cv_rmse, col = or, lwd = 2.5)
 abline(v = log(resultats$lambda_min), col = encre, lty = 2, lwd = 2)
 abline(v = log(resultats$lambda_1se), col = gris, lty = 3, lwd = 2)
 text(log(resultats$lambda_min), par("usr")[3] + 0.02 * diff(par("usr")[3:4]),

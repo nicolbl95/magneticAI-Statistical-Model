@@ -41,7 +41,7 @@ identiques.
 **Environnement de test réel.** La démonstration a été exécutée ici avec
 R 3.6.1 et glmnet 4.1.8. Elle n'a pas été testée sous R 4.x, mais elle n'utilise
 aucune fonctionnalité postérieure à R 3.6 : pas de pipe natif, pas de
-formule `\(x)`, pas de opérateur `|` dans les formules.
+formule `\(x)`, pas d'opérateur `|` dans les formules.
 
 **Sorties.** Les chiffres sont imprimés dans la console. Six figures PNG sont
 écrites dans `examples/output/`, répertoire volontairement absent du
@@ -145,12 +145,15 @@ ci-dessous sont identiques octet pour octet à cette sortie.
 
 ![Courbe de validation croisée : RMSE croisée selon log(lambda), avec lambda.min et lambda.1se](figures/cross-validation-curve.png)
 
-La courbe est l'erreur moyenne en validation croisée sur le seul jeu
-d'entraînement, avec ses barres de ± 1 écart-type. Le creux marque
-`lambda.min = 0,048073` ; la verticale pointillée marque `lambda.1se`, la valeur
-la plus régularisée dont l'erreur reste à moins d'un écart-type du minimum. À
-gauche du creux, la pénalité est trop faible et le modèle apprend du bruit ; à
-droite, elle écrase les coefficients utiles.
+L'ordonnée est le **RMSE croisé** : `glmnet` renvoie `cvm`, l'erreur quadratique
+moyenne entre les plis, que le script racine-transforme pour la tracer. Les
+barres matérialisent **± 1 erreur standard** de cette moyenne croisée — `cvsd`,
+soit l'écart-type des erreurs **entre les 10 plis divisé par √10**, et non
+l'écart-type des observations. Le creux marque `lambda.min = 0,048073`, au RMSE
+croisé de **0,3887** ; la verticale pointillée marque `lambda.1se`, la valeur la
+plus régularisée dont l'erreur croisée reste à moins d'une erreur standard du
+minimum. À gauche du creux, la pénalité est trop faible et le modèle apprend du
+bruit ; à droite, elle écrase les coefficients utiles.
 
 ### Chemin de régularisation
 
