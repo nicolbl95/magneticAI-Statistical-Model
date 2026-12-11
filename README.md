@@ -37,7 +37,7 @@ En combinant des évaluations humaines, une labellisation automatisée par des L
 
 **Compétences mobilisées** — R et glmnet, régression pénalisée et validation croisée, feature engineering sans dataset préexistant, prompt engineering multimodal et sorties JSON structurées, évaluation expérimentale de LLM face à des jugements humains.
 
-**Accéder au code** — [examples/elastic_net_demo.R](examples/elastic_net_demo.R) : la démonstration exécutable en R (≈1 070 lignes, `glmnet`, graine unique) ; [examples/README.md](examples/README.md) : comment la lancer, ce qu'elle imprime et ce qu'elle vérifie.
+**Accéder au code** — [Démonstration reproductible en R sur données synthétiques](examples/elastic_net_demo.R) · [Documentation et résultats](examples/README.md).
 
 ---
 
@@ -113,7 +113,7 @@ magneticAI-Statistical-Model/
 
 L'objectif de magneticAI est d'**identifier et de quantifier les caractéristiques visuelles associées à l'attractivité perçue d'un homme sur une photographie**. Dans le contexte des applications de rencontre, une photographie jugée plus attractive est susceptible de favoriser un swipe right, tandis qu'une photographie moins attractive peut favoriser un swipe left. Le projet cherche ainsi à déterminer quelles caractéristiques — expression faciale, posture, tenue vestimentaire, éclairage, cadrage, environnement ou activité représentée — sont associées à des évaluations plus ou moins favorables, afin de fournir des recommandations personnalisées et exploitables.
 
-Le modèle mesure l'**attractivité perçue** à partir des évaluations humaines ; il ne mesure pas directement une probabilité de swipe, aucune donnée comportementale de ce type n'ayant été collectée.
+Le modèle mesure l'**attractivité perçue** à partir des évaluations humaines.
 
 ### Ce que la note mesure — et ce qu'elle ne mesure pas
 
@@ -172,7 +172,7 @@ L'étude a été réalisée en **2025**. Elle constitue un travail de recherche 
 | Échelle de notation | 1 à 10 |
 | LLM comparés | ChatGPT-4 et Grok-3 |
 
-Les 22 photographies représentaient **le même individu** dans différentes situations. Le protocole comportait initialement 19 photographies ; trois ont été ajoutées au cours de l'étude, ce qui explique l'absence de certaines évaluations chez les premiers participants.
+Les 22 photographies représentaient **le même individu** dans différentes situations. Le protocole comportait initialement 19 photographies ; trois ont été ajoutées au cours de l'étude, de sorte que les participants ont évalué **jusqu'à 22 photographies** — ce qui explique l'absence de certaines évaluations chez les premiers participants.
 
 Les deux groupes ne suivaient pas la même consigne. Les **femmes** évaluaient l'attractivité perçue des photographies. Les **hommes** estimaient la manière dont ces mêmes photographies seraient évaluées par les femmes, et non ce qu'ils appréciaient personnellement. Les femmes ont en outre répondu à quelques questions de profil — lieu de résidence, origine des parents, âge, signe astrologique, type de personnalité en relation — destinées à repérer d'éventuels facteurs d'influence. La question sur l'origine familiale étant apparue tard dans le protocole, ses données sont incomplètes.
 
@@ -250,7 +250,7 @@ L'écart historiquement rapporté est d'environ **1,3 point** de surnotation par
 
 Il s'agit d'une **étude exploratoire** : 184 participants recrutés de manière non probabiliste, et 22 photographies d'un même individu. Elle ne doit pas être confondue avec le dataset de 500 photographies et les 19 516 évaluations humaines utilisés pour entraîner l'Elastic Net.
 
-Deux questionnaires distincts ont produit deux chiffres distincts : les 100 femmes de l'étude ont attribué **5,4 / 10** à la capacité des hommes à sélectionner leurs photographies, tandis que les 50 évaluatrices du panel de collecte ont déclaré **4,3 / 10** sur une question voisine. Ces deux dispositifs sont indépendants et leurs chiffres ne se somment pas.
+Deux questionnaires distincts ont produit deux chiffres distincts : les 100 femmes de l'étude ont attribué **5,4 / 10** à la capacité des hommes à sélectionner leurs photographies, tandis que les 50 évaluatrices du panel de collecte ont déclaré **4,3 / 10** sur une question voisine. Ces deux dispositifs sont distincts et leurs chiffres ne se somment pas.
 
 > **Articulation des deux dispositifs.** L'étude expérimentale (184 participants, 22 photographies chacun) et la collecte d'évaluations utilisée pour entraîner le modèle ([section 4](#4-collecte-des-données-et-contrôle-qualité), 50 évaluatrices, 19 516 évaluations) sont documentées séparément. Leur recouvrement éventuel — en particulier entre les 50 évaluatrices et les 100 femmes de l'étude — reste à préciser.
 
@@ -473,7 +473,7 @@ Les variables explicatives se répartissent en deux groupes, selon que l'utilisa
 | **Variables changeables** | Vêtements et accessoires, éclairage, cadrage et angle de caméra, environnement et arrière-plan, activités et éléments contextuels | Base des pistes d'amélioration présentées à l'utilisateur |
 | **Variables fixes** | Caractéristiques physiques apparentes | Non mobilisables pour conseiller une modification de la photographie |
 
-Seules les variables changeables font l'objet d'une restitution à l'utilisateur. Cette distinction est une convention de l'application : elle ne signifie pas que les variables changeables sont causales.
+Seules les variables changeables font l'objet d'une restitution à l'utilisateur. Cette distinction est une convention de l'application.
 
 **Une asymétrie de construction.** Le travail de découverte des labels n'a pas été mené avec la même profondeur des deux côtés : les variables changeables ont volontairement reçu un découpage plus fin, parce qu'elles sont les seules à produire une recommandation exploitable. Cette orientation, utile pour le produit, a une conséquence statistique : un bloc découpé en davantage de modalités a plus d'occasions de capter de la variance. Les parts de contribution attribuées aux deux groupes en sont affectées, et la part des variables fixes est très probablement sous-estimée. Le détail — perte d'information d'une caractéristique continue rendue binaire, estimations successives de la répartition — est documenté dans **[docs/statistical-interpretation.md](docs/statistical-interpretation.md#4-biais-de-granularité-et-représentation-des-variables)**.
 
@@ -829,7 +829,7 @@ L'importance d'un coefficient ne garantit pas sa stabilité statistique : un coe
 
 <p align="center"><sub>Contributions de six variables changeables au score applicatif, avec l'effectif de photographies portant chaque label.</sub></p>
 
-Le graphique présente des **exemples de coefficients applicatifs ajustés**, c'est-à-dire après application des étapes de la [section 9](#9-ajustement-des-coefficients-selon-les-effectifs). Il ne démontre pas d'effet causal.
+Le graphique présente des **exemples de coefficients applicatifs ajustés**, c'est-à-dire après application des étapes de la [section 9](#9-ajustement-des-coefficients-selon-les-effectifs).
 
 > **Note de lecture.** Dans ce graphique, le libellé évoquant un costume correspond à la catégorie historique *sports coat without tie*, c'est-à-dire une veste habillée sans cravate.
 
@@ -1014,7 +1014,7 @@ La répartition des rôles entre la cofondation, le pilotage data et le dévelop
 | Data engineering et exploitation | Chaîne de labellisation automatisée, maîtrise du coût et de la latence par photographie, audit humain des labels |
 | Interprétabilité | Modèle linéaire explicable, lecture des coefficients, restitution des contributions au score applicatif |
 | Produit et leadership | Conception produit en cofondateur, pilotage de la dimension data, collaboration avec l'équipe de développement |
-| Outillage | R, glmnet, API Gemini |
+| Outillage | R, glmnet, API Gemini, Claude |
 
 ---
 
