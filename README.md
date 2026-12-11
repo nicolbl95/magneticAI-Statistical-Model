@@ -1,4 +1,4 @@
-# magneticAI — Identification des facteurs d'attractivité des photos de profil par IA et modélisation statistique
+# magneticAI — Analyse statistique des facteurs d'attractivité des photographies masculines
 
 **Outils et technologies**
 
@@ -23,19 +23,15 @@
 
 ## Description
 
-magneticAI est un projet de Data Science et d'intelligence artificielle visant à identifier les caractéristiques visuelles qui rendent une photographie masculine plus ou moins attractive aux yeux des femmes, notamment dans le contexte des applications de rencontre.
+magneticAI est un projet de Data Science et d'intelligence artificielle visant à identifier les caractéristiques visuelles qui rendent une photographie masculine plus ou moins attractive aux yeux des femmes.
 
-L'objectif est de comprendre quels facteurs favorisent ou défavorisent l'intérêt suscité par une photographie, afin d'aider les utilisateurs à sélectionner et à améliorer leurs photos de profil.
+L'objectif est de comprendre quels facteurs favorisent ou défavorisent l'intérêt que les femmes portent aux photographies masculines, qu'il s'agisse de photos publiées sur Instagram ou sur des applications de rencontre, afin d'aider les hommes à mieux sélectionner et améliorer leurs photos de profil.
 
-En combinant des évaluations humaines, une labellisation automatisée par des LLM multimodaux et une régression Elastic Net sous R, magneticAI identifie et quantifie les associations entre les caractéristiques visuelles et l'attractivité perçue. Les résultats de cette modélisation alimentent des applications web, iOS et Android.
+En combinant des évaluations humaines, une labellisation automatisée par des LLM multimodaux (Claude, ChatGPT et Gemini), un processus de vérification humaine et une régression Elastic Net, magneticAI identifie et quantifie les associations entre les caractéristiques visuelles et l'attractivité perçue.
 
-| Évaluations humaines | Photographies | Évaluatrices | Variables candidates | Coefficients non nuls |
-|---:|---:|---:|---:|---:|
-| **19 516** | **500** | **50** | **344** | **203** |
+Le modèle statistique repose sur **19 516 évaluations humaines**, recueillies auprès de **50 évaluatrices** sur un corpus de **500 photographies**, et retient **203 coefficients non nuls**.
 
 <img src="assets/banner.png" alt="magneticAI — les quatre étapes du projet : données humaines, labellisation LLM, modélisation Elastic Net, score applicatif" width="100%">
-
-**Compétences mobilisées** — R et glmnet, régression pénalisée et validation croisée, feature engineering sans dataset préexistant, prompt engineering multimodal et sorties JSON structurées, évaluation expérimentale de LLM face à des jugements humains.
 
 **Accéder au code** — [Démonstration reproductible en R sur données synthétiques](examples/elastic_net_demo.R) · [Documentation et résultats](examples/README.md).
 
@@ -111,23 +107,15 @@ magneticAI-Statistical-Model/
 
 ## 2. Problématique scientifique
 
-L'objectif de magneticAI est d'**identifier et de quantifier les caractéristiques visuelles associées à l'attractivité perçue d'un homme sur une photographie**. Dans le contexte des applications de rencontre, une photographie jugée plus attractive est susceptible de favoriser un swipe right, tandis qu'une photographie moins attractive peut favoriser un swipe left. Le projet cherche ainsi à déterminer quelles caractéristiques — expression faciale, posture, tenue vestimentaire, éclairage, cadrage, environnement ou activité représentée — sont associées à des évaluations plus ou moins favorables, afin de fournir des recommandations personnalisées et exploitables.
+L'objectif de magneticAI est d'**identifier et de quantifier les caractéristiques visuelles associées à l'attractivité perçue d'un homme sur une photographie par des femmes hétérosexuelles**.
+
+Le projet cherche à déterminer quelles caractéristiques — expression faciale, posture, tenue vestimentaire, éclairage, cadrage, environnement, activité représentée, etc. — sont associées à des évaluations plus ou moins favorables, afin de fournir des recommandations personnalisées et exploitables.
 
 Le modèle mesure l'**attractivité perçue** à partir des évaluations humaines.
 
 ### Ce que la note mesure — et ce qu'elle ne mesure pas
 
 La note moyenne attribuée à une photographie constitue une **mesure indirecte des préférences visuelles** : elle agrège des jugements émis par des évaluatrices face à une image. Aucun comportement réel de swipe sur une application de rencontre n'a été mesuré. Le modèle ne prédit donc pas une issue de rencontre ; il modélise un jugement esthétique porté sur une photographie.
-
-### Trois objets à ne pas confondre
-
-| Objet | Origine | Nature |
-|---|---|---|
-| **Variable cible** | Évaluations humaines agrégées | Jugement subjectif, quantifié |
-| **Variables explicatives** | Classification des caractéristiques visuelles | Catégories standardisées |
-| **Prédiction statistique** | Relations estimées entre les deux | Sortie d'un modèle, non une observation |
-
-La labellisation repose sur des catégories standardisées, définies dans un vocabulaire contrôlé. Cette standardisation rend les variables exploitables, mais **ne rend pas la classification parfaitement objective** : une frontière entre deux modalités voisines reste une convention, et une photographie peut être ambiguë.
 
 ### Le constat déclaratif qui a motivé le produit
 
@@ -139,11 +127,7 @@ Chaque évaluatrice a complété, avant la collecte, un **questionnaire de profi
 | « Sur une application de rencontre, qu'est-ce qui pèse le plus dans votre décision ? » | **39** sur 50 : photos et biographie à parts égales · **10** : les photos seules · **1** : la biographie seule |
 | « Le profil Instagram d'un homme compte-t-il dans votre décision d'engager la conversation ? » | **94 %** le jugent pertinent (24 « compte assurément », 23 « compte modérément », 3 « ne compte pas ») |
 
-Ces résultats soulignent l'importance accordée aux photographies et à la présentation visuelle par les participantes dans le contexte des rencontres en ligne. Ils rejoignent les conclusions de travaux antérieurs sur le rôle des photographies dans la formation des premières impressions sur les applications de rencontre. Ces résultats restent toutefois déclaratifs et doivent être interprétés avec prudence compte tenu de la taille limitée du panel, composé de 50 femmes.
-
-> **Référence.** Van der Zanden, T., Mos, M. B. J., Schouten, A. P. et Krahmer, E. (2022). *What People Look at in Multimodal Online Dating Profiles: How Pictorial and Textual Cues Affect Impression Formation*. *Communication Research*, 49(6), 863–890. https://doi.org/10.1177/0093650221995316
->
-> Cette étude montre notamment que les photographies attirent plus fréquemment l'attention initiale, tout en confirmant que les informations visuelles et textuelles participent toutes deux à la formation des impressions.
+Ces résultats soulignent l'importance accordée aux photographies et à la présentation visuelle par les participantes dans le contexte des rencontres en ligne. Ils doivent toutefois être interprétés avec prudence compte tenu de la taille limitée du panel, composé de 50 femmes.
 
 ---
 
@@ -202,9 +186,9 @@ $$
 z_{ij} = \frac{x_{ij}-\bar{x}_i}{s_i}
 $$
 
-où $x_{ij}$ est la note du participant $i$ sur la photographie $j$, $\bar{x}_i$ la moyenne de ses notes et $s_i$ son écart-type. La standardisation rend les **préférences relatives** comparables malgré ces différences d'usage de l'échelle. Le rapport documente un centrage sur la moyenne des notes du participant, exprimé en écarts-types ; aucun niveau de précision supplémentaire n'est attribué au code historique.
+où $x_{ij}$ est la note du participant $i$ sur la photographie $j$, $\bar{x}_i$ la moyenne de ses notes et $s_i$ son écart-type. La standardisation rend les **préférences relatives** comparables malgré ces différences d'usage de l'échelle.
 
-**Modèles à effets mixtes.** Chaque participant évalue 22 photographies : les données comportent des **mesures répétées**, et les observations ne sont donc pas indépendantes, puisque plusieurs notes proviennent d'un même participant et que plusieurs participants évaluent une même photographie. Les modèles mixtes prennent en compte les différences entre groupes tout en modélisant cette dépendance : les effets aléatoires absorbent l'hétérogénéité entre participants et entre photographies. Le rapport indique que leurs résultats ont permis de regrouper les évaluatrices entre elles, sans distinction de région ni de groupe d'âge, pour poursuivre la comparaison avec les évaluations masculines. Ni p-value, ni intervalle de confiance, ni formule explicite du modèle mixte ne sont publiés dans le rapport de l'étude ; aucun n'est reproduit ici.
+**Modèles à effets mixtes.** Certains participants sont naturellement plus généreux ou plus sévères dans leurs évaluations. Les modèles à effets mixtes permettent de tenir compte de ces différences individuelles, ainsi que du fait que chaque participant évalue plusieurs photographies. Cette méthode a permis d'examiner l'influence de l'âge et de la région géographique sur les notes, puis de retenir un groupe féminin commun pour la comparaison avec les évaluations masculines.
 
 ### Résultats principaux
 
@@ -215,12 +199,6 @@ où $x_{ij}$ est la note du participant $i$ sur la photographie $j$, $\bar{x}_i$
 | Capacité des hommes à sélectionner leurs photos, évaluée par les 100 femmes | 5,4/10 |
 | Note moyenne des photographies — femmes d'Amérique latine | 6,4/10 |
 | Note moyenne des photographies — femmes du groupe occidental | 5,9/10 |
-| Photographies présentant un écart moyen absolu de score Z supérieur à 0,25 entre régions | 8 sur 22 |
-| Photographies présentant un écart moyen absolu de score Z supérieur à 0,25 entre groupes d'âge | 7 sur 22 |
-| Écart moyen absolu des scores Z entre régions | 0,22 |
-| Écart moyen absolu des scores Z entre groupes d'âge | 0,20 |
-
-Le seuil de **0,25** est un **critère descriptif** défini dans le cadre de l'étude ; ce n'est pas un seuil de significativité statistique.
 
 ### Mesure de l'écart entre les perceptions masculines et féminines
 
@@ -246,17 +224,11 @@ ChatGPT-4 et Grok-3 ont été comparés aux notes moyennes attribuées par le pa
 
 L'écart historiquement rapporté est d'environ **1,3 point** de surnotation par les LLM étudiés. Cette valeur provient du rapport interne de synthèse du projet : le rapport de l'étude confirme l'existence des écarts entre les LLM et les évaluatrices, mais ne publie pas ce chiffre. Les conclusions portent sur ChatGPT-4 et Grok-3, dans leur état à l'époque de l'étude ; elles ne se généralisent pas aux modèles d'intelligence artificielle actuels.
 
-### Limites de l'étude
-
-Il s'agit d'une **étude exploratoire** : 184 participants recrutés de manière non probabiliste, et 22 photographies d'un même individu. Elle ne doit pas être confondue avec le dataset de 500 photographies et les 19 516 évaluations humaines utilisés pour entraîner l'Elastic Net.
-
-Deux questionnaires distincts ont produit deux chiffres distincts : les 100 femmes de l'étude ont attribué **5,4 / 10** à la capacité des hommes à sélectionner leurs photographies, tandis que les 50 évaluatrices du panel de collecte ont déclaré **4,3 / 10** sur une question voisine. Ces deux dispositifs sont distincts et leurs chiffres ne se somment pas.
-
-> **Articulation des deux dispositifs.** L'étude expérimentale (184 participants, 22 photographies chacun) et la collecte d'évaluations utilisée pour entraîner le modèle ([section 4](#4-collecte-des-données-et-contrôle-qualité), 50 évaluatrices, 19 516 évaluations) sont documentées séparément. Leur recouvrement éventuel — en particulier entre les 50 évaluatrices et les 100 femmes de l'étude — reste à préciser.
-
 ---
 
 ## 4. Collecte des données et contrôle qualité
+
+À la suite de l'étude exploratoire menée auprès de 184 participants sur 22 photographies d'un même individu, une seconde étude a été réalisée afin de constituer le jeu de données nécessaire à l'entraînement du modèle statistique. Cette nouvelle collecte repose sur un corpus de 500 photographies et sur 19 516 évaluations humaines recueillies auprès de 50 femmes.
 
 La variable cible du modèle est la note moyenne par photographie, issue d'une collecte d'évaluations humaines.
 
@@ -295,8 +267,6 @@ Les 500 photographies ont été sélectionnées de manière à couvrir une diver
 
 Cette stratégie visait à **maximiser la diversité informationnelle du dataset** : couvrir un grand nombre de modalités, et faciliter l'identification des caractéristiques les plus fortement associées aux évaluations humaines. Elle réduit également le risque que certaines caractéristiques soient **systématiquement observées ensemble**, situation qui complique l'estimation de leurs contributions respectives — voir [la gestion de la multicolinéarité](#gestion-de-la-multicolinéarité-et-regroupement-des-caractéristiques).
 
-Cette sélection n'est **ni un échantillonnage aléatoire, ni un échantillon représentatif** de l'ensemble de la population masculine : elle vise la couverture de l'espace des caractéristiques, pas la reproduction des proportions observées dans une population.
-
 ### Contraintes de passation
 
 | Contrainte | Effet recherché |
@@ -316,36 +286,13 @@ Cette distinction est essentielle pour lire les chiffres :
 
 Les évaluations ont fait l'objet d'un **contrôle qualité**, puis ont été agrégées en une note moyenne par photographie. Aucun taux d'exclusion n'est avancé ici.
 
-À titre de repère, le rapport 19 516 / 500 correspond à une moyenne arithmétique d'environ 39 évaluations par photographie. Il s'agit d'un calcul dérivé, qui ne présume pas d'un plan de collecte équilibré entre photographies.
-
 ### Un plan de collecte incomplet
 
-Les 50 évaluatrices recrutées n'ont pas toutes noté les 500 photographies. Le volume collecté se lit par rapport à ce qu'aurait produit un plan exhaustif :
+Les 50 évaluatrices n'ont pas toutes noté les 500 photographies. Chacune en a évalué entre 50 et 500, ce qui représente un total de **19 516 évaluations sur les 25 000 théoriquement possibles (78,06 %)**, soit environ **39 évaluations par photographie** et **390 photographies par évaluatrice** en moyenne.
 
-| Repère | Calcul | Valeur |
-|---|---|---|
-| Maximum théorique | 50 évaluatrices × 500 photographies | 25 000 évaluations |
-| Évaluations collectées | — | 19 516 |
-| Part du maximum théorique | 19 516 / 25 000 | 78,06 % |
-| Évaluations par photographie | 19 516 / 500 | ≈ 39 en moyenne |
-| Photographies par évaluatrice | 19 516 / 50 | ≈ 390 en moyenne |
+Les évaluations manquantes correspondent à des photographies non évaluées, et non à des rejets lors du contrôle qualité.
 
-Les trois dernières lignes sont des **calculs dérivés** des trois effectifs
-documentés, et non des constantes de conception : elles ne décrivent pas un plan
-d'expérience équilibré.
-
-Le dispositif relève donc d'un **plan de collecte incomplet**. Chaque
-photographie a été soumise à un nombre d'évaluations qui lui est propre, et ce
-nombre varie d'une photographie à l'autre. Le même constat vaut du côté des
-évaluatrices : chacune a noté **entre 50 et 500 photographies**. Le modèle n'est
-pas ajusté sur les 19 516 évaluations individuelles, mais sur les 500 notes
-moyennes, chacune calculée sur son propre effectif d'évaluations.
-
-Les 5 484 évaluations manquantes (25 000 − 19 516) correspondent à des
-**combinaisons évaluatrice–photographie qui n'ont pas été soumises**. Elles ne
-sont pas des évaluations rejetées par le contrôle qualité : celui-ci porte sur
-les 19 516 évaluations effectivement collectées, dont aucun taux d'exclusion
-n'est publié dans ce dépôt.
+Le modèle statistique est entraîné sur les 500 notes moyennes obtenues après agrégation des évaluations individuelles.
 
 ### Repères de distribution des notes
 
