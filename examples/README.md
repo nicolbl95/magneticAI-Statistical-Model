@@ -261,7 +261,8 @@ règle de présentation.
 
 ### Lecture des coefficients
 
-Extrait des dix coefficients les plus élevés et des dix plus faibles :
+Extrait des cinq coefficients positifs les plus élevés et des cinq coefficients
+négatifs les plus marqués :
 
 | Variable | Coefficient |
 |---|---|

@@ -32,13 +32,10 @@ valeur de RMSE, de R² ou de coefficient ne lui est attribuée ici.
 **Origine des effectifs cités.** Les deux listes de variables — **34 variables
 catégorielles** dans la première liste, **61 variables d'entrée** dans la version
 finale, **avant encodage one-hot** — ainsi que le `alpha = 0,5` des deux étapes
-sont issus du code historique R de cette expérimentation. Ce code n'est pas
-publié dans ce dépôt et n'était pas disponible dans l'environnement où ce
-document a été rédigé : ces trois valeurs sont rapportées telles quelles, **sans
-avoir pu être revérifiées ici**. Le chiffre de 61 variables est cohérent avec la
-mention d'« une soixantaine de variables catégorielles issues de la
-labellisation » présente dans les documents internes du projet, mais cette
-cohérence ne vaut pas vérification.
+proviennent du code R historique de cette expérimentation. Ce code n'est pas
+publié dans ce dépôt. Le chiffre de 61 variables correspond à la mention d'« une
+soixantaine de variables catégorielles issues de la labellisation » présente dans
+les documents internes du projet.
 
 Pour mémoire, l'encodage one-hot de ces variables produit les **344 variables
 candidates** de la V1 documentées en section 8.

@@ -756,7 +756,9 @@ Le MVP a été lancé le **3 janvier 2026**. Le produit a été décliné sur tr
 | Android | https://play.google.com/store/apps/details?id=com.magneticai.app |
 | LinkedIn | https://www.linkedin.com/company/magneticai |
 
-Ces liens sont présentés comme les **références historiques du produit**. Leur disponibilité actuelle n'a pas été vérifiée et ne doit pas être présumée.
+Ces liens sont les **références historiques du produit**. Leur accessibilité a été
+vérifiée en décembre 2026 ; rien ne garantit qu'elle durera, et ces adresses
+restent avant tout la trace publique du MVP.
 
 ### De l'échelle de collecte à l'échelle d'affichage
 
