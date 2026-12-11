@@ -1,11 +1,11 @@
 # Interprétation statistique des coefficients
 
-[Retour au README du dépôt](../README.md) · [Section 10 — Résultats statistiques et interprétabilité](../README.md#10-résultats-statistiques-et-interprétabilité)
+[Retour au README du dépôt](../README.md) · [Section 9 — Résultats statistiques et interprétabilité](../README.md#9-résultats-statistiques-et-interprétabilité)
 
 Le [README](../README.md) explique comment lire un coefficient
-([section 10](../README.md#10-résultats-statistiques-et-interprétabilité)) et
+([section 9](../README.md#9-résultats-statistiques-et-interprétabilité)) et
 comment les effectifs interviennent dans leur ajustement
-([section 9](../README.md#9-ajustement-des-coefficients-selon-les-effectifs)).
+([section 8](../README.md#8-ajustement-des-coefficients-selon-les-effectifs)).
 Ce document prolonge cette lecture sur quatre points : les transformations
 d'échelle, la conversion des coefficients en variations relatives, la différence
 entre importance individuelle et importance cumulée, et le biais de granularité
@@ -26,7 +26,7 @@ alors qu'elles n'opèrent pas au même moment et pas sur le même objet.
 |---|---|---|---|
 | **Normalisation 1–5 → 0–5** | $y_{\text{trans}} = \dfrac{y - 1}{4} \times 5$ | une note moyenne | oui, documentée ci-dessous |
 | **Centrage des notes** | non reproduite | les notes moyennes | **formule non disponible** |
-| **Coefficient applicatif** | coefficient ajusté × 5 | un coefficient | principe documenté, [section 9](../README.md#9-ajustement-des-coefficients-selon-les-effectifs) |
+| **Coefficient applicatif** | coefficient ajusté × 5 | un coefficient | principe documenté, [section 8](../README.md#8-ajustement-des-coefficients-selon-les-effectifs) |
 | **Score affiché 1–10** | non reproduite | la prédiction du modèle | **formule non publiée** |
 
 ### La normalisation 1–5 → 0–5
@@ -67,7 +67,7 @@ proposée ici, et aucune des valeurs de ce document ne prétend la reproduire.
 
 Le passage de la sortie du modèle à l'échelle d'affichage 1–10 relève de
 l'implémentation produit ; sa formule complète n'est pas publiée
-([section 12](../README.md#12-présentation-des-applications)). Il ne doit être
+([section 11](../README.md#11-présentation-des-applications)). Il ne doit être
 confondu **ni** avec la normalisation 1–5 → 0–5, qui s'applique aux notes
 humaines, **ni** avec le facteur 5 appliqué aux coefficients applicatifs.
 
@@ -117,7 +117,7 @@ décimales ; les pourcentages correspondent au rapport exact.
 | **Coefficient individuel** $\beta_j$ | sortie de l'étape d'estimation, puis d'ajustement | l'écart de note associé au label, toutes choses égales par ailleurs |
 | **Fréquence du label** $n_j$ | nombre de photographies du jeu portant ce label | à quel point le trait est rencontré |
 | **Importance cumulée** $I_j$ | $\lvert \beta_j \rvert \times n_j$ | le poids **total** du label dans le corpus |
-| **Coefficient ajusté** | coefficient atténué selon l'effectif ([section 9](../README.md#9-ajustement-des-coefficients-selon-les-effectifs)) | le coefficient retenu pour le scoring, après correction de rareté |
+| **Coefficient ajusté** | coefficient atténué selon l'effectif ([section 8](../README.md#8-ajustement-des-coefficients-selon-les-effectifs)) | le coefficient retenu pour le scoring, après correction de rareté |
 
 Un coefficient élevé répond à la question « si ce label apparaît, de combien la
 note bouge ? ». Une importance cumulée répond à une autre question : « sur
@@ -171,7 +171,7 @@ variance expliquée. Quatre réserves :
   label rare peut être décisif dans les cas où il apparaît.
 
 La table ci-dessus reste, comme le graphique de la
-[section 10](../README.md#10-résultats-statistiques-et-interprétabilité), un
+[section 9](../README.md#9-résultats-statistiques-et-interprétabilité), un
 **extrait** : cinq labels choisis pour illustrer la distinction, pas un
 classement exhaustif des variables les plus influentes.
 
@@ -249,7 +249,7 @@ aucun de ces deux pourcentages n'est mesurable avec précision.
 | Normalisation 1–5 → 0–5 | une remise à zéro du plancher de collecte | un percentile, un classement, une note produit |
 
 Ces précautions rejoignent celles de la
-[section 13 du README](../README.md#13-limites-scientifiques-et-perspectives-damélioration),
+[section 12 du README](../README.md#12-limites-scientifiques-et-perspectives-damélioration),
 qui documente le caractère observationnel des données et l'absence de métriques
 hors échantillon sur le modèle de production.
 

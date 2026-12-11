@@ -45,16 +45,15 @@ Le modèle statistique repose sur **19 516 évaluations humaines**, recueillies 
 4. [Collecte des données et contrôle qualité](#4-collecte-des-données-et-contrôle-qualité)
 5. [Découverte et construction des labels — Feature Engineering](#5-découverte-et-construction-des-labels--feature-engineering)
 6. [Labellisation automatisée par LLM — Prompt Engineering](#6-labellisation-automatisée-par-llm--prompt-engineering)
-7. [Analyse exploratoire des données](#7-analyse-exploratoire-des-données)
-8. [Modélisation statistique — Elastic Net](#8-modélisation-statistique--elastic-net)
-9. [Ajustement des coefficients selon les effectifs](#9-ajustement-des-coefficients-selon-les-effectifs)
-10. [Résultats statistiques et interprétabilité](#10-résultats-statistiques-et-interprétabilité)
-11. [Architecture du système et scoring applicatif](#11-architecture-du-système-et-scoring-applicatif)
-12. [Présentation des applications](#12-présentation-des-applications)
-13. [Limites scientifiques et perspectives d'amélioration](#13-limites-scientifiques-et-perspectives-damélioration)
-14. [Contributions personnelles et compétences techniques](#14-contributions-personnelles-et-compétences-techniques)
-15. [Démonstration reproductible en R](#15-démonstration-reproductible-en-r)
-16. [Documentation statistique approfondie](#16-documentation-statistique-approfondie)
+7. [Modélisation statistique — Elastic Net](#7-modélisation-statistique--elastic-net)
+8. [Ajustement des coefficients selon les effectifs](#8-ajustement-des-coefficients-selon-les-effectifs)
+9. [Résultats statistiques et interprétabilité](#9-résultats-statistiques-et-interprétabilité)
+10. [Architecture du système et scoring applicatif](#10-architecture-du-système-et-scoring-applicatif)
+11. [Présentation des applications](#11-présentation-des-applications)
+12. [Limites scientifiques et perspectives d'amélioration](#12-limites-scientifiques-et-perspectives-damélioration)
+13. [Contributions personnelles et compétences techniques](#13-contributions-personnelles-et-compétences-techniques)
+14. [Démonstration reproductible en R](#14-démonstration-reproductible-en-r)
+15. [Documentation statistique approfondie](#15-documentation-statistique-approfondie)
 
 ---
 
@@ -314,7 +313,7 @@ reproduite ici, et aucune substitution n'est proposée. Elle ne doit pas être
 confondue avec la normalisation affine de l'échelle 1–5 vers une échelle partant
 de 0, documentée dans **[docs/statistical-interpretation.md](docs/statistical-interpretation.md#1-trois-opérations-trois-objets-distincts)**.
 
-L'échelle de 1 à 5 est celle de la **collecte**. L'application, elle, affiche les scores sur une échelle de 1 à 10 ; la [section 12](#12-présentation-des-applications) explique ce choix et son articulation avec la modélisation.
+L'échelle de 1 à 5 est celle de la **collecte**. L'application, elle, affiche les scores sur une échelle de 1 à 10 ; la [section 11](#11-présentation-des-applications) explique ce choix et son articulation avec la modélisation.
 
 ---
 
@@ -419,8 +418,6 @@ Les variables explicatives se répartissent en deux groupes :
 
 Seules les variables changeables font l'objet d'une restitution à l'utilisateur.
 
-La distinction repose sur la facilité avec laquelle une caractéristique peut être modifiée d'une photographie à l'autre, et non sur son caractère définitivement immuable. Certaines caractéristiques, comme les tatouages, les piercings ou la pilosité, peuvent se situer à la frontière des deux catégories : leur classification dépend de la convention retenue dans le modèle.
-
 **Une asymétrie de construction.** Les variables changeables ont volontairement été décrites avec davantage de précision, car elles permettent de fournir des recommandations directement exploitables. Cette différence de granularité peut toutefois conduire le modèle à sous-estimer la contribution relative des variables fixes. Cette problématique est approfondie dans [docs/statistical-interpretation.md](docs/statistical-interpretation.md#4-biais-de-granularité-et-représentation-des-variables).
 
 ---
@@ -517,31 +514,7 @@ Ces caractéristiques ont motivé le choix de Gemini API pour le déploiement du
 
 ---
 
-## 7. Analyse exploratoire des données
-
-L'analyse exploratoire prépare la modélisation en décrivant la variable cible et les variables explicatives : distribution de la note moyenne, fréquences et parcimonie des labels, valeurs manquantes, structure de corrélation entre variables.
-
-### Distribution du type de photographie
-
-![Distribution du type de photographie](assets/charts/photo-type-distribution.svg)
-
-### Distribution du cadrage
-
-![Distribution du cadrage](assets/charts/framing-distribution.svg)
-
-### Ce que ces fréquences indiquent
-
-L'analyse des fréquences sert trois choses concrètes :
-
-- **Repérer le déséquilibre des catégories.** Le type « photo posée » représente plus de la moitié des photographies, et le cadrage « visage et haut du corps » près de 43 %. Un modèle entraîné sur cette répartition apprend surtout ces modalités majoritaires.
-- **Identifier les modalités rares.** « Photo dans un miroir » (24) et « personne photographiée de trop loin » (10) sont peu représentées : leurs coefficients reposent sur peu d'observations, ce qui motive l'ajustement décrit en [section 9](#9-ajustement-des-coefficients-selon-les-effectifs).
-- **Choisir les catégories de référence.** La modalité de référence d'une variable est celle par rapport à laquelle les autres s'interprètent. Les effectifs observés orientent ce choix vers une modalité fréquente et interprétable, afin que les coefficients ne soient pas des écarts à une catégorie quasi absente du jeu de données.
-
-Ces graphiques décrivent la répartition des photographies. Ils ne décrivent pas la distribution individuelle des notes.
-
----
-
-## 8. Modélisation statistique — Elastic Net
+## 7. Modélisation statistique — Elastic Net
 
 Le modèle officiel de l'application est une **régression Elastic Net** estimée sous **R** avec la bibliothèque **glmnet**. Il prédit la note moyenne d'une photographie à partir de ses labels.
 
@@ -599,38 +572,9 @@ model_single <- cv.glmnet(
 lambda_best <- model_single$lambda.min
 ```
 
-> **Illustration, non programme autonome.** Cet extrait documente la configuration d'entraînement du modèle de production. Il ne permet pas, seul, de reproduire le modèle : il suppose la matrice `X_all` et le vecteur `y` construits selon l'encodage décrit ci-dessus, ainsi que l'étape d'ajustement de la [section 9](#9-ajustement-des-coefficients-selon-les-effectifs). Une démonstration exécutable, bâtie sur des données synthétiques et la même configuration d'hyperparamètres, est proposée en [section 15](#15-démonstration-reproductible-en-r).
-
-### Résultats du modèle de production
-
-| Paramètre | Valeur |
-|---|---|
-| Langage / bibliothèque | R / glmnet |
-| Variables explicatives candidates | 344 |
-| Coefficients non nuls | 203 |
-| Coefficients nuls | 141 |
-| Alpha | 0,055 |
-| Validation croisée | 10 folds |
-| lambda.min.ratio | 0,00001 |
-| nlambda | 300 |
-| Sélection de lambda | lambda.min |
-| Constante du modèle | 2,504776 |
-
-| Métrique | Valeur |
-|---|---|
-| R² | 0,7339 |
-| R² ajusté | 0,5514 |
-| RMSE | 0,2988 |
-
-> **Avertissement sur la portée de ces métriques.** Le R², le R² ajusté et le RMSE ci-dessus ont été **calculés sur les données d'ajustement**. Ils ne constituent pas des performances mesurées sur un jeu de test indépendant. La validation croisée à 10 folds a été utilisée pour **sélectionner lambda**, et non pour produire une estimation de performance hors échantillon.
-
-> **Statut du R² ajusté.** Le R² ajusté classique est calculé à partir du nombre de coefficients retenus. Dans une régression régularisée, où les coefficients sont pénalisés et non estimés par les moindres carrés ordinaires, il constitue un **indicateur descriptif approximatif** et non une mesure de qualité d'ajustement au sens habituel.
-
 ### Synthèse des chiffres définitifs
 
 ![Synthèse des chiffres définitifs du modèle : R² 0,7339, R² ajusté 0,5514, RMSE 0,2988, 500 photographies, 344 variables candidates, 203 coefficients non nuls](assets/charts/model-final-metrics.png)
-
-Les deux tableaux précédents sont rassemblés dans ce visuel unique. La réserve de portée s'y applique sans changement, ainsi que celle sur le statut du R² ajusté. Le visuel documente la référence V1 : les chiffres de l'expérimentation V2 n'y figurent pas.
 
 ### Sélection des variables
 
@@ -664,13 +608,6 @@ orientée produit**, et non un algorithme d'optimisation multi-objectif. Aucune
 fonction de compromis formalisée n'a été définie, aucun front de Pareto n'a été
 calculé : les deux critères ont été suivis ensemble, au moment du choix des
 hyperparamètres.
-
-> **Deux notions à ne pas confondre.** Un coefficient non nul atteste que la
-> variable contribue à la prédiction dans le modèle estimé. Un coefficient
-> statistiquement significatif suppose un test, une distribution
-> d'échantillonnage et un seuil. Aucun test de ce type n'a été conduit sur la
-> table des coefficients : les effectifs 203 et 141 sont des décomptes issus de
-> la régularisation, pas des résultats de significativité.
 
 ### Évolution expérimentale du modèle — V2
 
@@ -763,7 +700,7 @@ dans **[docs/statistical-segmentation.md](docs/statistical-segmentation.md)**.
 
 ---
 
-## 9. Ajustement des coefficients selon les effectifs
+## 8. Ajustement des coefficients selon les effectifs
 
 L'estimation glmnet n'est pas la dernière étape avant le scoring.
 
@@ -791,9 +728,9 @@ Cette correction est **heuristique**. Elle n'est pas un intervalle de confiance,
 
 ---
 
-## 10. Résultats statistiques et interprétabilité
+## 9. Résultats statistiques et interprétabilité
 
-Les chiffres d'ajustement du modèle sont présentés en [section 8](#8-modélisation-statistique--elastic-net). Cette section porte sur l'usage qui en est fait : la lecture d'un coefficient, puis la restitution des contributions au score.
+Les chiffres d'ajustement du modèle sont présentés en [section 7](#7-modélisation-statistique--elastic-net). Cette section porte sur l'usage qui en est fait : la lecture d'un coefficient, puis la restitution des contributions au score.
 
 ### Contribution individuelle des variables
 
@@ -812,7 +749,7 @@ L'importance d'un coefficient ne garantit pas sa stabilité statistique : un coe
 
 <p align="center"><sub>Contributions de six variables changeables au score applicatif, avec l'effectif de photographies portant chaque label.</sub></p>
 
-Le graphique présente des **exemples de coefficients applicatifs ajustés**, c'est-à-dire après application des étapes de la [section 9](#9-ajustement-des-coefficients-selon-les-effectifs).
+Le graphique présente des **exemples de coefficients applicatifs ajustés**, c'est-à-dire après application des étapes de la [section 8](#8-ajustement-des-coefficients-selon-les-effectifs).
 
 > **Note de lecture.** Dans ce graphique, le libellé évoquant un costume correspond à la catégorie historique *sports coat without tie*, c'est-à-dire une veste habillée sans cravate.
 
@@ -854,7 +791,7 @@ détaillés dans
 
 ---
 
-## 11. Architecture du système et scoring applicatif
+## 10. Architecture du système et scoring applicatif
 
 L'architecture sépare la **description** de la photographie, confiée au LLM, et la **décision du score**, confiée au modèle statistique. Elle se lit en trois schémas : la chaîne d'entraînement, la chaîne de labellisation et la chaîne de prédiction.
 
@@ -876,7 +813,7 @@ Le code de production correspondant à cette architecture n'est pas publié dans
 
 ---
 
-## 12. Présentation des applications
+## 11. Présentation des applications
 
 Le MVP a été lancé le **3 janvier 2026**. Le produit a été décliné sur trois supports : une **application web**, une application **iOS** et une application **Android**. Les captures intégrées dans cette section proviennent de ces interfaces et montrent la restitution du score telle qu'un utilisateur la découvre.
 
@@ -921,7 +858,7 @@ et la moyenne globale de **2,67 / 5** devient ainsi **2,09 / 5** — soit $(2{,}
 
 Ce traitement concerne la **lecture des notes humaines**. Il ne doit être confondu **ni** avec le centrage des notes moyennes évoqué en [section 4](#4-collecte-des-données-et-contrôle-qualité), dont la formule n'est pas disponible, **ni** avec la transformation finale du score applicatif sur 10, dont la formule complète n'est pas publiée. Le détail est documenté dans **[docs/statistical-interpretation.md](docs/statistical-interpretation.md#1-trois-opérations-trois-objets-distincts)**.
 
-> **Ce qui reste inchangé.** La modélisation repose intégralement sur les évaluations humaines d'origine, recueillies de 1 à 5. Le passage à 1 à 10 intervient **après** l'estimation, dans la restitution produit : c'est une mise en forme de la sortie, et non une transformation de la variable cible ou des données d'entraînement. La formule exacte de ce report relève de l'implémentation et n'est pas documentée ici ; elle ne doit pas être confondue avec le facteur 5 appliqué aux coefficients applicatifs ([section 9](#9-ajustement-des-coefficients-selon-les-effectifs)).
+> **Ce qui reste inchangé.** La modélisation repose intégralement sur les évaluations humaines d'origine, recueillies de 1 à 5. Le passage à 1 à 10 intervient **après** l'estimation, dans la restitution produit : c'est une mise en forme de la sortie, et non une transformation de la variable cible ou des données d'entraînement. La formule exacte de ce report relève de l'implémentation et n'est pas documentée ici ; elle ne doit pas être confondue avec le facteur 5 appliqué aux coefficients applicatifs ([section 8](#8-ajustement-des-coefficients-selon-les-effectifs)).
 
 ### Interface mobile
 
@@ -957,11 +894,11 @@ Le second exemple illustre une pratique que l'on retrouve sur les deux supports 
 
 Web et mobile restituent la même information — un score, des facteurs favorables, des facteurs défavorables — avec une mise en page adaptée à l'écran. Le score provient du modèle statistique ; les libellés qui l'accompagnent proviennent des labels produits par le LLM. Aucun de ces écrans n'affiche une note attribuée par le LLM.
 
-La répartition des rôles entre la cofondation, le pilotage data et le développement des interfaces est détaillée en [section 14](#14-contributions-personnelles-et-compétences-techniques).
+La répartition des rôles entre la cofondation, le pilotage data et le développement des interfaces est détaillée en [section 13](#13-contributions-personnelles-et-compétences-techniques).
 
 ---
 
-## 13. Limites scientifiques et perspectives d'amélioration
+## 12. Limites scientifiques et perspectives d'amélioration
 
 **Limites.**
 
@@ -970,7 +907,7 @@ La répartition des rôles entre la cofondation, le pilotage data et le dévelop
 - **Mesure indirecte.** La note moyenne agrège des jugements portés sur des photographies ; elle ne mesure aucun comportement réel de swipe.
 - **Périmètre de l'échantillon.** Le modèle repose sur 500 photographies et 50 évaluatrices, dont 80 % américaines et 20 % canadiennes ; sa validité externe n'est pas établie.
 - **Dépendance au LLM de labellisation.** Les labels dépendent du modèle, du prompt et du vocabulaire contrôlé. Une évolution de l'un de ces éléments peut modifier les variables produites, sans que le modèle statistique en soit informé.
-- **Stabilité des coefficients.** L'importance d'un coefficient ne garantit pas sa stabilité statistique, en particulier pour les labels rares ; l'ajustement de la section 9 est heuristique et ne quantifie pas l'incertitude.
+- **Stabilité des coefficients.** L'importance d'un coefficient ne garantit pas sa stabilité statistique, en particulier pour les labels rares ; l'ajustement de la section 8 est heuristique et ne quantifie pas l'incertitude.
 - **Audit humain des labels.** Le protocole d'audit et les mesures d'accord associées doivent être documentés pour que la qualité des labels d'entraînement soit évaluable.
 
 **Perspectives.**
@@ -982,7 +919,7 @@ La répartition des rôles entre la cofondation, le pilotage data et le dévelop
 
 ---
 
-## 14. Contributions personnelles et compétences techniques
+## 13. Contributions personnelles et compétences techniques
 
 **Rôle.** Cofondateur et Chief Data Officer de magneticAI, de 2023 à 2026. J'ai conçu la méthodologie statistique, le système de labellisation et les prompts LLM, et piloté la dimension statistique et data du produit. J'ai également animé plus de la moitié des passations de l'étude expérimentale auprès des participantes féminines. Le produit a été conçu avec mon cofondateur ; le développement des frontends React et React Native a été réalisé par l'équipe de développement.
 
@@ -1001,15 +938,15 @@ La répartition des rôles entre la cofondation, le pilotage data et le dévelop
 
 ---
 
-## 15. Démonstration reproductible en R
+## 14. Démonstration reproductible en R
 
 Le dépôt contient une démonstration entièrement exécutable des choix méthodologiques décrits dans ce document : **[examples/elastic_net_demo.R](examples/elastic_net_demo.R)**, documentée dans **[examples/README.md](examples/README.md)**.
 
-**Ce qu'elle fait.** Elle génère 500 photographies fictives décrites par neuf familles de variables catégorielles, en fait l'analyse exploratoire, les encode en variables indicatrices avec des références explicites et des termes d'interaction, entraîne un Elastic Net avec la configuration documentée en [section 8](#8-modélisation-statistique--elastic-net) — $\alpha = 0,055$, validation croisée 10 folds, `lambda.min.ratio = 1e-5`, `nlambda = 300`, sélection `lambda.min` — puis l'évalue sur 100 photographies de test que le modèle n'a jamais vues, contre une référence naïve. Elle vérifie le protocole de séparation par une série d'assertions exécutées à l'exécution, et se termine par la décomposition numérique complète d'une prédiction, contrôlée contre `predict()`.
+**Ce qu'elle fait.** Elle génère 500 photographies fictives décrites par neuf familles de variables catégorielles, en fait l'analyse exploratoire, les encode en variables indicatrices avec des références explicites et des termes d'interaction, entraîne un Elastic Net avec la configuration documentée en [section 7](#7-modélisation-statistique--elastic-net) — $\alpha = 0,055$, validation croisée 10 folds, `lambda.min.ratio = 1e-5`, `nlambda = 300`, sélection `lambda.min` — puis l'évalue sur 100 photographies de test que le modèle n'a jamais vues, contre une référence naïve. Elle vérifie le protocole de séparation par une série d'assertions exécutées à l'exécution, et se termine par la décomposition numérique complète d'une prédiction, contrôlée contre `predict()`.
 
-**Ce qu'elle n'est pas.** Les données sont synthétiques. Les constantes qui fabriquent la cible sont arbitraires : ce ne sont pas les coefficients du modèle magneticAI. **Les résultats de la démonstration sont indépendants des résultats historiques de magneticAI** — ils ne les reproduisent pas, ne les remplacent pas et ne s'y comparent pas, puisque les métriques de la [section 8](#8-modélisation-statistique--elastic-net) sont calculées sur les données d'ajustement tandis que celles de la démonstration sont mesurées sur un jeu de test indépendant.
+**Ce qu'elle n'est pas.** Les données sont synthétiques. Les constantes qui fabriquent la cible sont arbitraires : ce ne sont pas les coefficients du modèle magneticAI. **Les résultats de la démonstration sont indépendants des résultats historiques de magneticAI** — ils ne les reproduisent pas, ne les remplacent pas et ne s'y comparent pas, puisque les métriques de la [section 7](#7-modélisation-statistique--elastic-net) sont calculées sur les données d'ajustement tandis que celles de la démonstration sont mesurées sur un jeu de test indépendant.
 
-**Ce qu'elle ne reproduit pas.** L'ajustement des coefficients selon les effectifs ([section 9](#9-ajustement-des-coefficients-selon-les-effectifs)) n'y est pas implémenté : sa formule n'est pas publiée, et aucune formule de substitution n'est proposée. La transformation vers le score affiché sur 10 n'est pas non plus reproduite : la démonstration s'arrête à la note moyenne, sur l'échelle de collecte de 1 à 5.
+**Ce qu'elle ne reproduit pas.** L'ajustement des coefficients selon les effectifs ([section 8](#8-ajustement-des-coefficients-selon-les-effectifs)) n'y est pas implémenté : sa formule n'est pas publiée, et aucune formule de substitution n'est proposée. La transformation vers le score affiché sur 10 n'est pas non plus reproduite : la démonstration s'arrête à la note moyenne, sur l'échelle de collecte de 1 à 5.
 
 ### Exécution
 
@@ -1033,7 +970,7 @@ Le script est déterministe : une unique graine est posée en tête de fichier e
 
 ---
 
-## 16. Documentation statistique approfondie
+## 15. Documentation statistique approfondie
 
 Les développements méthodologiques qui ne relèvent pas de la présentation synthétique du projet sont regroupés dans trois documents. Chacun se lit indépendamment.
 
@@ -1043,4 +980,4 @@ Les développements méthodologiques qui ne relèvent pas de la présentation sy
 | **[docs/statistical-interpretation.md](docs/statistical-interpretation.md)** | Trois opérations d'échelle (normalisation 1–5 → 0–5, centrage non publié, score sur 10), variations relatives $\beta_j / \beta_0$, importance individuelle et cumulée $\lvert \beta_j \rvert \times n_j$, biais de granularité | lire un coefficient sans lui faire dire ce qu'il ne dit pas |
 | **[docs/statistical-segmentation.md](docs/statistical-segmentation.md)** | Quatre modèles spécialisés, constitution des groupes d'âge, lectures exploratoires, limites, et trois voies méthodologiques alternatives | évaluer ce qu'une segmentation de panel peut et ne peut pas établir |
 
-Ces documents ne publient ni les rapports originaux, ni les données individuelles, ni le code historique, ni la table complète des coefficients. Ils prolongent les sections [2](#2-problématique-scientifique), [4](#4-collecte-des-données-et-contrôle-qualité), [5](#5-découverte-et-construction-des-labels--feature-engineering), [8](#8-modélisation-statistique--elastic-net), [9](#9-ajustement-des-coefficients-selon-les-effectifs), [10](#10-résultats-statistiques-et-interprétabilité) et [12](#12-présentation-des-applications).
+Ces documents ne publient ni les rapports originaux, ni les données individuelles, ni le code historique, ni la table complète des coefficients. Ils prolongent les sections [2](#2-problématique-scientifique), [4](#4-collecte-des-données-et-contrôle-qualité), [5](#5-découverte-et-construction-des-labels--feature-engineering), [7](#7-modélisation-statistique--elastic-net), [8](#8-ajustement-des-coefficients-selon-les-effectifs), [9](#9-résultats-statistiques-et-interprétabilité) et [11](#11-présentation-des-applications).

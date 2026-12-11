@@ -105,7 +105,7 @@ donc bien une note moyenne, avec son propre bruit d'échantillonnage.
 | Encodage | `model.matrix()` en contraste traitement, niveaux de l'entraînement imposés au jeu de test, schéma de colonnes aligné, colonnes de variance nulle écartées, `stopifnot(identical(...))` sur les noms de colonnes |
 | Interactions | deux interactions guidées par un sens métier, plus une croisée complète `eclairage:orientation` incluse **sans effet simulé**, pour observer la réduction à zéro de colonnes sans signal |
 | Séparation | 80 % / 20 %, tirage unique, le test est mis de côté avant l'encodage |
-| Entraînement | `cv.glmnet` avec `alpha = 0.055`, `nfolds = 10`, `lambda.min.ratio = 1e-5`, `nlambda = 300`, sélection `lambda.min` — la configuration documentée en section 8 du README |
+| Entraînement | `cv.glmnet` avec `alpha = 0.055`, `nfolds = 10`, `lambda.min.ratio = 1e-5`, `nlambda = 300`, sélection `lambda.min` — la configuration documentée en section 7 du README |
 | Évaluation | ajustement, validation croisée et test séparés ; référence naïve (moyenne d'entraînement) en comparaison |
 | Protocole | dix assertions sur la séparation, la validation croisée, le choix de lambda, l'encodage et la cible — le script échoue si l'une d'elles échoue |
 | Bornage | démonstration secondaire `pmin(5, pmax(1, .))`, présentée à part des métriques principales |
@@ -161,8 +161,8 @@ bruit ; à droite, elle écrase les coefficients utiles.
 
 Volet gauche : chaque courbe est un coefficient, de la grille la moins pénalisée
 vers la plus pénalisée. Volet droit : lecture agrégée du même chemin, le nombre
-de coefficients non nuls. C'est la tension documentée en [section 8 du
-README](../README.md#8-modélisation-statistique--elastic-net) entre performance
+de coefficients non nuls. C'est la tension documentée en [section 7 du
+README](../README.md#7-modélisation-statistique--elastic-net) entre performance
 et richesse informationnelle : un alpha proche de 0 retient beaucoup de
 coefficients, et le modèle n'est parcimonieux que si on le force à l'être.
 
@@ -324,10 +324,10 @@ décomposition ne reproduisait pas `predict()`, le script échouerait.
   caractéristique sur la photographie.
 - **La performance n'est pas transférable.** Le R² hors échantillon de 0,6031
   caractérise une simulation dont le bruit est connu et maîtrisé. Aucun
-  rapprochement n'est possible avec les métriques de production de la section 8
+  rapprochement n'est possible avec les métriques de production de la section 7
   du README, qui sont calculées sur les données d'ajustement.
 - **Deux étapes du modèle réel sont absentes.** L'ajustement des coefficients
-  selon l'effectif de chaque label (section 9) n'est pas implémenté : sa formule
+  selon l'effectif de chaque label (section 8) n'est pas implémenté : sa formule
   n'est pas publiée, et aucune formule de substitution n'est proposée. La
   transformation vers le score affiché sur 10 n'est pas reproduite non plus : la
   démonstration s'arrête à la note moyenne sur l'échelle de collecte.

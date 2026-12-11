@@ -1,6 +1,6 @@
 # Développement du modèle statistique — de l'estimation séquentielle à l'estimation conjointe
 
-[Retour au README du dépôt](../README.md) · [Section 8 — Modélisation statistique](../README.md#8-modélisation-statistique--elastic-net)
+[Retour au README du dépôt](../README.md) · [Section 7 — Modélisation statistique](../README.md#7-modélisation-statistique--elastic-net)
 
 Ce document détaille une évolution de l'architecture statistique que le
 [README](../README.md) ne fait qu'évoquer : le passage d'une **estimation
@@ -9,7 +9,7 @@ Il explique le principe de la résidualisation, ce qui distingue les deux
 approches, et pourquoi la seconde a été retenue.
 
 **Périmètre.** Les chiffres de production du modèle retenu — V1 — restent ceux
-de la [section 8 du README](../README.md#8-modélisation-statistique--elastic-net).
+de la [section 7 du README](../README.md#7-modélisation-statistique--elastic-net).
 Ce document ne publie **aucun résultat comparatif** entre les deux architectures :
 les sorties de l'architecture séquentielle ne sont pas diffusables, et aucune
 valeur de RMSE, de R² ou de coefficient ne lui est attribuée ici.
@@ -38,7 +38,7 @@ soixantaine de variables catégorielles issues de la labellisation » présente 
 les documents internes du projet.
 
 Pour mémoire, l'encodage one-hot de ces variables produit les **344 variables
-candidates** de la V1 documentées en section 8.
+candidates** de la V1 documentées en section 7.
 
 ---
 

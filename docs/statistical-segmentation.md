@@ -1,9 +1,9 @@
 # Segmentation et modèles statistiques spécialisés
 
-[Retour au README du dépôt](../README.md) · [Section 8 — Modélisation statistique](../README.md#8-modélisation-statistique--elastic-net)
+[Retour au README du dépôt](../README.md) · [Section 7 — Modélisation statistique](../README.md#7-modélisation-statistique--elastic-net)
 
 Le modèle documenté dans le
-[README](../README.md#8-modélisation-statistique--elastic-net) est un modèle
+[README](../README.md#7-modélisation-statistique--elastic-net) est un modèle
 **unique**, ajusté sur l'ensemble des 500 photographies et des 50 évaluatrices.
 Quatre modèles **spécialisés** ont été ajustés en complément, sur des sous-
 populations du même panel. Ce document explique **pourquoi** et **comment** ce
@@ -31,7 +31,7 @@ spécialisé par public cible devient envisageable.
 
 **Aucun de ces modèles spécialisés n'a été déployé en production.** Le modèle de
 production de la première version de l'application reste le modèle unique décrit
-en section 8.
+en section 7.
 
 ---
 
