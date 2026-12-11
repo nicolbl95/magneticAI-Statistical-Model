@@ -342,17 +342,22 @@ Ce qui est documenté ici est le **protocole** de ces cycles, pas leur performan
 
 ### Familles de caractéristiques
 
-Les labels se répartissent en neuf familles :
+Les labels couvrent un ensemble diversifié de caractéristiques visuelles, comportementales, physiques et contextuelles :
 
-1. Expressions faciales
-2. Orientation du visage et du corps
-3. Direction du regard
-4. Cadrage et angle de la caméra
-5. Éclairage
-6. Vêtements et accessoires
-7. Environnement et arrière-plan
-8. Activités et éléments contextuels
-9. Caractéristiques physiques apparentes
+1. **Expressions faciales et regard** : sourire, position de la bouche, état des yeux, direction du regard.
+2. **Posture et langage corporel** : orientation du visage et du corps, position des mains, contraction musculaire, posture générale.
+3. **Morphologie et caractéristiques physiques** : corpulence, musculature, taille apparente, âge apparent, teint et caractéristiques du visage.
+4. **Chevelure, pilosité et apparence du visage** : caractéristiques des cheveux, calvitie, cheveux gris, barbe, pilosité corporelle, dentition et imperfections cutanées visibles.
+5. **Vêtements et style vestimentaire** : types de vêtements, coupe, couleurs, ouverture, propreté, chaussures et chaussettes.
+6. **Accessoires et modifications corporelles** : bijoux, lunettes, couvre-chefs, tatouages et piercings.
+7. **Composition photographique** : type de photographie, cadrage, angle et inclinaison de la caméra, visibilité du visage et du corps.
+8. **Qualité technique de la photographie** : éclairage, ombres, netteté et effets visuels.
+9. **Environnement et arrière-plan** : localisation, esthétique du décor, propreté et organisation de l'environnement.
+10. **Activités, loisirs et centres d'intérêt** : sports, hobbies, activités représentées et références culturelles visibles.
+11. **Contexte social et habitudes de vie** : présence d'autres personnes, animaux, ambiance festive, consommation apparente d'alcool et tabagisme.
+12. **Signaux professionnels, économiques et relationnels** : indices de profession, signes apparents d'aisance financière, véhicules et alliance.
+
+Ces familles constituent une classification synthétique des variables réellement étudiées, et non nécessairement la structure exacte des prompts.
 
 ### Critères de sélection des labels
 
@@ -386,7 +391,9 @@ Lorsqu'une catégorie manque d'homogénéité, quatre stratégies sont mobilisab
 
 La multicolinéarité constituait une difficulté importante du projet, en raison du nombre de variables explicatives et de la coexistence fréquente de plusieurs caractéristiques sur une même photographie. Elle apparaît lorsque plusieurs variables explicatives sont fortement liées : leurs contributions individuelles deviennent difficiles à estimer, les coefficients se compensent et varient d'un échantillon à l'autre.
 
-**Un exemple pédagogique fictif.** Supposons que quatre photographies montrent un homme posant devant une voiture de luxe, et qu'elles obtiennent des notes relativement élevées. Les hommes présents sur ces photographies portent également des vêtements élégants ou des accessoires haut de gamme. Il devient alors difficile de déterminer si les évaluations favorables sont principalement associées à la voiture, à la tenue vestimentaire, aux accessoires ou à leur combinaison. Le problème est particulièrement marqué lorsque le dataset contient trop peu de photographies permettant d'observer séparément ces caractéristiques : des hommes élégamment habillés sans voiture de luxe, ou des hommes posant devant une voiture de luxe sans tenue particulièrement élégante. Cet exemple est **fictif** ; il illustre une difficulté réellement rencontrée durant le développement du modèle.
+**Un exemple pédagogique fictif.** Supposons que quatre photographies montrent un homme posant devant une voiture de luxe et qu'elles obtiennent des notes relativement élevées. Les hommes présents sur ces photographies portent également des vêtements élégants ou des accessoires haut de gamme. Il devient alors difficile de déterminer si les évaluations favorables sont principalement associées à la voiture, à la tenue vestimentaire, aux accessoires ou à leur combinaison. Cet exemple illustre une difficulté réellement rencontrée durant le développement du modèle.
+
+Pour limiter la multicolinéarité, une démarche similaire à celle utilisée pour améliorer l'homogénéité des catégories a été appliquée : regrouper les labels fortement liés lorsqu'ils représentent une même thématique, redéfinir leurs frontières, fragmenter les catégories lorsque les données permettent de distinguer leurs contributions respectives, ou supprimer les variables redondantes. L'objectif était d'obtenir des variables suffisamment distinctes et statistiquement exploitables.
 
 ### Exemple réel de regroupement de labels
 
@@ -401,34 +408,32 @@ La variable suivante, effectivement utilisée dans magneticAI, regroupe plusieur
 
 Le nombre d'observations ne permettait pas toujours d'estimer avec suffisamment de stabilité la contribution individuelle de chacun de ces éléments. Ces caractéristiques peuvent apparaître ensemble et relèvent d'une même thématique visuelle : leur regroupement représentait un **signal commun** tout en limitant la fragmentation excessive du dataset.
 
-Cette démarche relevait d'un arbitrage entre :
-
-- la **granularité** des variables ;
-- le **nombre d'observations** disponibles ;
-- la **redondance** entre labels ;
-- la **stabilité** des coefficients ;
-- l'**interprétabilité** des résultats.
-
-Le regroupement de variables est **complémentaire** de la régularisation Elastic Net ([section 8](#8-modélisation-statistique--elastic-net)) : il ne garantit pas la disparition de toute multicolinéarité, mais il permet de limiter certaines redondances dès l'étape de Feature Engineering.
-
 ### Variables fixes et variables changeables
 
-Les variables explicatives se répartissent en deux groupes, selon que l'utilisateur peut ou non agir dessus :
+Les variables explicatives se répartissent en deux groupes :
 
 | Type | Exemples | Rôle dans l'application |
 |---|---|---|
-| **Variables changeables** | Vêtements et accessoires, éclairage, cadrage et angle de caméra, environnement et arrière-plan, activités et éléments contextuels | Base des pistes d'amélioration présentées à l'utilisateur |
-| **Variables fixes** | Caractéristiques physiques apparentes | Non mobilisables pour conseiller une modification de la photographie |
+| **Variables changeables** | Expressions faciales, regard, posture, orientation du corps, vêtements, accessoires, coiffure, pilosité faciale, cadrage, éclairage, environnement, activités, présence d'animaux et contexte social | Base des recommandations permettant à l'utilisateur d'améliorer ses photographies |
+| **Variables fixes** | Morphologie, musculature, taille apparente, âge apparent, teint, structure du visage, caractéristiques naturelles de la chevelure, dentition et autres caractéristiques physiques relativement stables | Participent au calcul du score, mais ne font pas directement l'objet de recommandations photographiques |
 
-Seules les variables changeables font l'objet d'une restitution à l'utilisateur. Cette distinction est une convention de l'application.
+Seules les variables changeables font l'objet d'une restitution à l'utilisateur.
 
-**Une asymétrie de construction.** Le travail de découverte des labels n'a pas été mené avec la même profondeur des deux côtés : les variables changeables ont volontairement reçu un découpage plus fin, parce qu'elles sont les seules à produire une recommandation exploitable. Cette orientation, utile pour le produit, a une conséquence statistique : un bloc découpé en davantage de modalités a plus d'occasions de capter de la variance. Les parts de contribution attribuées aux deux groupes en sont affectées, et la part des variables fixes est très probablement sous-estimée. Le détail — perte d'information d'une caractéristique continue rendue binaire, estimations successives de la répartition — est documenté dans **[docs/statistical-interpretation.md](docs/statistical-interpretation.md#4-biais-de-granularité-et-représentation-des-variables)**.
+La distinction repose sur la facilité avec laquelle une caractéristique peut être modifiée d'une photographie à l'autre, et non sur son caractère définitivement immuable. Certaines caractéristiques, comme les tatouages, les piercings ou la pilosité, peuvent se situer à la frontière des deux catégories : leur classification dépend de la convention retenue dans le modèle.
+
+**Une asymétrie de construction.** Les variables changeables ont volontairement été décrites avec davantage de précision, car elles permettent de fournir des recommandations directement exploitables. Cette différence de granularité peut toutefois conduire le modèle à sous-estimer la contribution relative des variables fixes. Cette problématique est approfondie dans [docs/statistical-interpretation.md](docs/statistical-interpretation.md#4-biais-de-granularité-et-représentation-des-variables).
 
 ---
 
 ## 6. Labellisation automatisée par LLM — Prompt Engineering
 
-Les labels de l'application sont produits automatiquement par l'**API Gemini**, qui analyse visuellement chaque photographie. Ce pipeline automatisé est distinct du travail de labellisation mené avec **Claude** pendant la construction de la taxonomie ([section 5](#5-découverte-et-construction-des-labels--feature-engineering)) : Claude y servait à attribuer les labels aux photographies et à développer les prompts, Gemini API à industrialiser la chaîne de production.
+Lorsqu'un utilisateur téléverse une photographie dans l'application, celle-ci est automatiquement analysée par l'**API Gemini** afin d'identifier les labels nécessaires au calcul du score.
+
+Ce pipeline de production est distinct du travail de labellisation des 500 photographies ayant servi à entraîner le modèle statistique ([section 5](#5-découverte-et-construction-des-labels--feature-engineering)). Lors de la construction du dataset, les classifications produites par **Claude** étaient vérifiées et corrigées manuellement, permettant également d'améliorer les prompts et d'enrichir la taxonomie.
+
+Dans l'application, l'ensemble du processus d'analyse est automatisé et doit produire des résultats suffisamment fiables, rapides et économiquement viables pour une utilisation à grande échelle.
+
+L'analyse commence par un prompt de validation de la photographie, suivi de prompts de classification qui attribuent les labels à partir de questions et de listes de réponses prédéfinies.
 
 ### Pipeline de labellisation
 
@@ -443,41 +448,72 @@ Le pipeline initial comporte six étapes :
 5. **Correction** des classifications ;
 6. **Audit humain** des labels destinés à l'entraînement.
 
-### Structure des prompts
+### Validation automatique de la photographie
 
-Les prompts mis à jour sont structurés en **deux ensembles de 22 questions**. Le modèle doit fournir **une réponse par question**, et utiliser **N/A** lorsque l'information n'est pas visible sur la photographie. Ce mécanisme évite qu'une information absente soit remplacée par une modalité devinée.
+Avant de procéder à la labellisation, un premier prompt vérifie que la photographie respecte les critères d'utilisation de l'application :
 
-### Exemple de sortie
+- Présence apparente d'un homme adulte clairement identifiable comme sujet principal.
+- Absence de plusieurs hommes adultes d'âge similaire.
+- Absence de contenu sexuel ou violent.
+- Absence de montage important, de collage ou de cadrage supprimant le visage du sujet.
 
-```json
-{
-  "type_photographie": "photo posée",
-  "sourire": "sourire léger",
-  "eclairage": "lumière naturelle",
-  "cadrage": "visage et haut du corps",
-  "regard": "N/A"
-}
+La présence de femmes, d'enfants, de personnes âgées ou d'animaux est autorisée, à condition que l'homme reste le sujet principal.
+
+Le LLM doit retourner une réponse standardisée, directement exploitable par l'application :
+
+| Réponse | Signification |
+|---|---|
+| `ok` | Photographie acceptée |
+| `NO_ADULT_MAN` | Aucun homme adulte clairement identifiable comme sujet principal |
+| `MULTIPLE_ADULT_MEN` | Plusieurs hommes adultes d'âge similaire |
+| `INAPPROPRIATE_CONTENT` | Présence de contenu sexuel ou violent |
+| `HEAVILY_EDITED` | Photographie excessivement retouchée ou manipulée |
+
+En cas de rejet, l'application affiche automatiquement le message correspondant au motif retourné par le LLM. Cette étape constitue un premier mécanisme de contrôle du contenu, permettant d'éviter de lancer l'intégralité du pipeline de labellisation sur une photographie non conforme.
+
+### Structure des prompts de classification
+
+Après validation, les prompts de classification demandent au LLM de répondre à une série de questions portant sur les caractéristiques visibles de la photographie. La version documentée est structurée en **deux ensembles de 22 questions**.
+
+Chaque question est associée à une clé unique (`labelKey`) et à une liste fermée de réponses possibles.
+
+Le modèle doit sélectionner une seule réponse par question et retourner `N/A` lorsqu'aucune des options proposées ne correspond suffisamment au contenu de l'image.
+
+Les réponses sont retournées sous la forme d'un tableau JSON, sans texte supplémentaire, afin de faciliter leur traitement automatique par le système de scoring.
+
+```text
+Is he in a deep squat position? (labelKey: "squat")
+
+- Yes
+- N/A
+
+Are significant parts of his face covered by something?
+(labelKey: "face_covered")
+
+- Sunglasses
+- N/A
 ```
 
-> **Exemple pédagogique simplifié.** Il illustre le format attendu — une réponse par question, `N/A` lorsque l'information n'est pas visible. Il ne reproduit ni le schéma propriétaire exact, ni la liste réelle des questions.
+Cette structure permet d'associer chaque réponse à une variable identifiée par une clé standardisée. Les instructions imposent notamment :
 
-### Désambiguïsation entre catégories proches
+- Une seule réponse par question.
+- L'utilisation exclusive des réponses proposées.
+- L'utilisation de `N/A` lorsqu'aucune réponse ne correspond.
+- Un format JSON structuré sous forme de tableau.
+- L'absence de commentaires ou de texte explicatif supplémentaire.
 
-Deux modalités visuellement proches sont séparées par une définition explicite de leur frontière, inscrite dans le prompt. Le principe est que chaque liste fermée soit constituée de modalités mutuellement exclusives ; lorsque l'information n'est pas déterminable sur l'image, la réponse attendue est `N/A` plutôt qu'une modalité choisie par défaut. Les règles précises, catégorie par catégorie, font partie du prompt propriétaire et ne sont pas reproduites ici.
+### Choix de Gemini API — Qualité, latence et coût
 
-### Ce qu'un vocabulaire contrôlé garantit — et ce qu'il ne garantit pas
+Gemini API a été retenu pour la labellisation automatisée en production en raison du compromis favorable observé entre la qualité de l'analyse visuelle, le faible nombre d'erreurs constatées lors des essais, la rapidité de traitement et le coût d'utilisation.
 
-Un vocabulaire contrôlé **limite les réponses libres** et rend les sorties exploitables comme variables d'un modèle. Il ne garantit pas à lui seul la conformité des sorties du LLM : le modèle peut produire une modalité hors liste, une réponse incohérente ou une classification erronée. C'est précisément le rôle de l'auto-vérification, de la correction et de l'audit humain que de pallier cet écart.
+Le choix du LLM devait répondre aux contraintes d'une application commerciale : fournir une classification suffisamment fiable sans imposer à l'utilisateur un temps d'attente excessif ni générer un coût trop important pour chaque photographie analysée.
 
-### Versions des prompts et taxonomie du modèle
+| Indicateur | Valeur |
+|---|---:|
+| Coût moyen d'analyse par photographie | **0,012 $** |
+| Temps moyen de traitement | **37 secondes** |
 
-Le nombre de questions posées au LLM ne correspond pas au nombre de variables indicatrices de la régression, pour trois raisons : une question peut produire plusieurs modalités, donc plusieurs variables ; certaines réponses ne deviennent pas des variables, faute de satisfaire les critères de sélection ; les termes d'interaction ajoutent des variables qui ne correspondent à aucune question. Les prompts et la taxonomie ont par ailleurs évolué au fil des versions, tandis que le modèle de production repose sur une taxonomie figée.
-
-### Arbitrages qualité / latence / coût
-
-Chaque question supplémentaire améliore potentiellement la finesse de la description, mais augmente le temps de traitement et le coût par photographie. Le point de fonctionnement documenté est d'environ **0,012 $ par photographie** pour un **temps moyen d'environ 37 secondes**.
-
-Aucun taux de précision de Gemini n'est avancé ici : la qualité des labels destinés à l'entraînement a été contrôlée par audit humain, et non par une métrique de précision publiée.
+Ces caractéristiques ont motivé le choix de Gemini API pour le déploiement du pipeline de labellisation automatisée.
 
 ---
 
