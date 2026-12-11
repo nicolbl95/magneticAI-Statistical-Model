@@ -33,6 +33,8 @@ magneticAI traite un problème pour lequel aucun jeu de données de variables n'
 
 **Compétences mobilisées** — R et glmnet, régression pénalisée et validation croisée, feature engineering sans dataset préexistant, prompt engineering multimodal et sorties JSON structurées, évaluation expérimentale de LLM face à des jugements humains.
 
+**Accéder au code** — [examples/elastic_net_demo.R](examples/elastic_net_demo.R) : la démonstration exécutable en R (≈1 070 lignes, `glmnet`, graine unique) ; [examples/README.md](examples/README.md) : comment la lancer, ce qu'elle imprime et ce qu'elle vérifie.
+
 ---
 
 ## Table des matières
@@ -758,7 +760,11 @@ Le MVP a été lancé le **3 janvier 2026**. Le produit a été décliné sur tr
 
 Ces liens sont les **références historiques du produit**. Leur accessibilité a été
 vérifiée en décembre 2026 ; rien ne garantit qu'elle durera, et ces adresses
-restent avant tout la trace publique du MVP.
+restent avant tout la trace publique du MVP. La page LinkedIn est conservée ici
+alors qu'elle présente aujourd'hui magneticAI sous l'intitulé
+*magneticAI for matchmakers* : l'activité s'est également orientée vers les
+matchmakers, tandis que le produit documenté dans ce dépôt reste celui lancé en
+janvier 2026.
 
 ### De l'échelle de collecte à l'échelle d'affichage
 
@@ -867,7 +873,7 @@ La répartition des rôles entre la cofondation, le pilotage data et le dévelop
 
 Le dépôt contient une démonstration entièrement exécutable des choix méthodologiques décrits dans ce document : **[examples/elastic_net_demo.R](examples/elastic_net_demo.R)**, documentée dans **[examples/README.md](examples/README.md)**.
 
-**Ce qu'elle fait.** Elle génère 500 photographies fictives décrites par neuf familles de variables catégorielles, en fait l'analyse exploratoire, les encode en variables indicatrices avec des références explicites et des termes d'interaction, entraîne un Elastic Net avec la configuration documentée en [section 8](#8-modélisation-statistique--elastic-net) — $\alpha = 0,055$, validation croisée 10 folds, `lambda.min.ratio = 1e-5`, `nlambda = 300$, sélection `lambda.min` — puis l'évalue sur 100 photographies de test que le modèle n'a jamais vues, contre une référence naïve. Elle vérifie le protocole de séparation par une série d'assertions exécutées à l'exécution, et se termine par la décomposition numérique complète d'une prédiction, contrôlée contre `predict()`.
+**Ce qu'elle fait.** Elle génère 500 photographies fictives décrites par neuf familles de variables catégorielles, en fait l'analyse exploratoire, les encode en variables indicatrices avec des références explicites et des termes d'interaction, entraîne un Elastic Net avec la configuration documentée en [section 8](#8-modélisation-statistique--elastic-net) — $\alpha = 0,055$, validation croisée 10 folds, `lambda.min.ratio = 1e-5`, `nlambda = 300`, sélection `lambda.min` — puis l'évalue sur 100 photographies de test que le modèle n'a jamais vues, contre une référence naïve. Elle vérifie le protocole de séparation par une série d'assertions exécutées à l'exécution, et se termine par la décomposition numérique complète d'une prédiction, contrôlée contre `predict()`.
 
 **Ce qu'elle n'est pas.** Les données sont synthétiques. Les constantes qui fabriquent la cible sont arbitraires : ce ne sont pas les coefficients du modèle magneticAI. **Les résultats de la démonstration sont indépendants des résultats historiques de magneticAI** — ils ne les reproduisent pas, ne les remplacent pas et ne s'y comparent pas, puisque les métriques de la [section 8](#8-modélisation-statistique--elastic-net) sont calculées sur les données d'ajustement tandis que celles de la démonstration sont mesurées sur un jeu de test indépendant.
 

@@ -94,7 +94,7 @@ vérifie la formule.
 | Sourire avec les dents | +0,1379 | +5,5 % | +5,52 % |
 | Photo professionnelle | +0,1292 | +5,2 % | +5,17 % |
 | Veste habillée | +0,2021 | +8,1 % | +8,08 % |
-| Barbe menaçante | −0,54 | −21,6 % | −21,6 % |
+| Expression menaçante | −0,54 | −21,6 % | −21,6 % |
 
 Les coefficients publiés dans les rapports internes sont arrondis à deux
 décimales ; les pourcentages correspondent au rapport exact.
