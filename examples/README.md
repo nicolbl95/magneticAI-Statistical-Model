@@ -18,7 +18,7 @@ coefficients.
 | **C'est** | un jeu de données entièrement synthétique, sans aucune donnée réelle |
 | **Ce n'est pas** | une reproduction des résultats historiques : les constantes qui fabriquent la cible sont arbitraires et sans rapport avec la table propriétaire des coefficients |
 | **C'est** | une évaluation sur un jeu de test jamais vu par le modèle |
-| **Ce n'est pas** | un score sur l'échelle d'affichage de 1 à 10, ni l'étape d'ajustement des coefficients selon les effectifs |
+| **Ce n'est pas** | un score sur l'échelle d'affichage de 4 à 10, ni l'étape d'ajustement des coefficients selon les effectifs |
 
 ## Exécution
 
@@ -256,7 +256,7 @@ règle de présentation.
 
 > **À ne pas confondre.** Cet écrêtage sur [1, 5] n'a aucun rapport avec la
 > transformation qui produit le score affiché dans l'application magneticAI sur
-> l'échelle de 1 à 10. Cette transformation n'est pas publiée, et aucune
+> l'échelle de 4 à 10. Cette transformation n'est pas publiée, et aucune
 > équivalence n'est affirmée ou suggérée ici.
 
 ### Lecture des coefficients
@@ -329,5 +329,5 @@ décomposition ne reproduisait pas `predict()`, le script échouerait.
 - **Deux étapes du modèle réel sont absentes.** L'ajustement des coefficients
   selon l'effectif de chaque label (section 8) n'est pas implémenté : sa formule
   n'est pas publiée, et aucune formule de substitution n'est proposée. La
-  transformation vers le score affiché sur 10 n'est pas reproduite non plus : la
+  transformation vers le score affiché dans l'application n'est pas reproduite non plus : la
   démonstration s'arrête à la note moyenne sur l'échelle de collecte.

@@ -33,6 +33,15 @@ Le modèle statistique repose sur **19 516 évaluations humaines**, recueillies 
 
 <img src="assets/banner.png" alt="magneticAI — les quatre étapes du projet : données humaines, labellisation LLM, modélisation Elastic Net, score applicatif" width="100%">
 
+### Références du produit
+
+| Support | Lien |
+|---|---|
+| Portail | https://portal.magneticai.co/ |
+| Application web | https://app.magneticai.fyi/ |
+| iOS | https://apps.apple.com/us/app/magneticai-for-men/id6752293169 |
+| Android | https://play.google.com/store/apps/details?id=com.magneticai.app |
+
 **Accéder au code** — [Démonstration reproductible en R sur données synthétiques](examples/elastic_net_demo.R) · [Documentation et résultats](examples/README.md).
 
 ---
@@ -50,10 +59,9 @@ Le modèle statistique repose sur **19 516 évaluations humaines**, recueillies 
 9. [Résultats statistiques et interprétabilité](#9-résultats-statistiques-et-interprétabilité)
 10. [Architecture du système et scoring applicatif](#10-architecture-du-système-et-scoring-applicatif)
 11. [Présentation des applications](#11-présentation-des-applications)
-12. [Limites scientifiques et perspectives d'amélioration](#12-limites-scientifiques-et-perspectives-damélioration)
-13. [Contributions personnelles et compétences techniques](#13-contributions-personnelles-et-compétences-techniques)
-14. [Démonstration reproductible en R](#14-démonstration-reproductible-en-r)
-15. [Documentation statistique approfondie](#15-documentation-statistique-approfondie)
+12. [Contributions personnelles et compétences techniques](#12-contributions-personnelles-et-compétences-techniques)
+13. [Démonstration reproductible en R](#13-démonstration-reproductible-en-r)
+14. [Documentation statistique approfondie](#14-documentation-statistique-approfondie)
 
 ---
 
@@ -313,7 +321,7 @@ reproduite ici, et aucune substitution n'est proposée. Elle ne doit pas être
 confondue avec la normalisation affine de l'échelle 1–5 vers une échelle partant
 de 0, documentée dans **[docs/statistical-interpretation.md](docs/statistical-interpretation.md#1-trois-opérations-trois-objets-distincts)**.
 
-L'échelle de 1 à 5 est celle de la **collecte**. L'application, elle, affiche les scores sur une échelle de 1 à 10 ; la [section 11](#11-présentation-des-applications) explique ce choix et son articulation avec la modélisation.
+L'échelle de 1 à 5 est celle de la **collecte**. L'application, elle, affiche les scores sur une échelle de 4 à 10 ; la [section 11](#11-présentation-des-applications) explique ce choix et son articulation avec la modélisation.
 
 ---
 
@@ -576,6 +584,8 @@ lambda_best <- model_single$lambda.min
 
 ![Synthèse des chiffres définitifs du modèle : R² 0,7339, R² ajusté 0,5514, RMSE 0,2988, 500 photographies, 344 variables candidates, 203 coefficients non nuls](assets/charts/model-final-metrics.png)
 
+Les métriques présentées sont calculées sur les données d'ajustement du modèle, et non sur un jeu de test indépendant.
+
 ### Sélection des variables
 
 Sur 344 variables candidates, la régularisation conserve 203 coefficients non nuls et met 141 coefficients à zéro. La mise à zéro d'un coefficient signifie que la variable n'apporte pas de contribution propre, compte tenu des autres variables du modèle — et non qu'elle est dépourvue de lien avec la note.
@@ -726,11 +736,13 @@ Une correction supplémentaire a donc été appliquée après l'entraînement af
 
 Les coefficients ajustés sont ensuite multipliés par cinq pour répondre à trois objectifs :
 
-- **Adaptation de l'échelle :** tenir compte du passage d'une notation de 1 à 5 lors de la collecte à un score applicatif théorique de 1 à 10.
-- **Compensation de l'atténuation :** contrebalancer en partie la réduction des coefficients provoquée par l'ajustement précédent selon les effectifs.
-- **Expérience utilisateur :** présenter des contributions plus lisibles et plus marquantes, par exemple +1,5 ou +1,2 point, plutôt que des variations de quelques dixièmes de point.
+- **Adaptation de l'échelle :** tenir compte du passage d'une notation humaine de 1 à 5 à un score applicatif affiché sur une échelle de 4 à 10.
+- **Compensation de l'atténuation :** contrebalancer en partie la réduction des coefficients provoquée par leur ajustement selon les effectifs.
+- **Expérience utilisateur :** présenter des contributions plus lisibles et plus marquantes.
 
 Ce facteur multiplicatif relève donc à la fois d'une adaptation du modèle et d'un choix de conception produit. Il ne constitue pas une conversion statistique exacte entre les deux échelles. En revanche, appliquer le même multiplicateur positif à tous les coefficients ajustés préserve leurs signes, leurs proportions et leur hiérarchie relative.
+
+Il faut distinguer cette opération du seuil minimal de 4/10 : le facteur cinq s'applique aux coefficients, tandis que le seuil s'applique au score affiché ([section 11](#11-présentation-des-applications)).
 
 L'objectif principal reste de permettre à l'utilisateur d'identifier les caractéristiques de sa photographie qui contribuent le plus favorablement ou défavorablement à son score.
 
@@ -804,38 +816,30 @@ Le code de production correspondant à cette architecture n'est pas publié dans
 
 Le MVP a été lancé le **3 janvier 2026**. Le produit a été décliné sur trois supports : une **application web**, une application **iOS** et une application **Android**. Les captures intégrées dans cette section proviennent de ces interfaces et montrent la restitution du score telle qu'un utilisateur la découvre.
 
-### Références du produit
-
-| Support | Lien |
-|---|---|
-| Portail | https://portal.magneticai.co/ |
-| Application web | https://app.magneticai.fyi/ |
-| iOS | https://apps.apple.com/us/app/magneticai-for-men/id6752293169 |
-| Android | https://play.google.com/store/apps/details?id=com.magneticai.app |
-| LinkedIn | https://www.linkedin.com/company/magneticai |
-
-Ces liens sont les **références historiques du produit**. Leur accessibilité a été
-vérifiée en décembre 2026 ; rien ne garantit qu'elle durera, et ces adresses
-restent avant tout la trace publique du MVP. La page LinkedIn est conservée ici
-alors qu'elle présente aujourd'hui magneticAI sous l'intitulé
-*magneticAI for matchmakers* : l'activité s'est également orientée vers les
-matchmakers, tandis que le produit documenté dans ce dépôt reste celui lancé en
-janvier 2026.
-
 ### De l'échelle de collecte à l'échelle d'affichage
 
 Les évaluations humaines et le score affiché dans l'application n'utilisent pas la même échelle. C'est un choix de chaque interface, et non un héritage accidentel.
 
 | Contexte | Échelle | Destinataire |
 |---|---|---|
-| Collecte des évaluations ([section 4](#4-collecte-des-données-et-contrôle-qualité)) | **1 à 5** | Évaluatrices |
-| Restitution dans l'application | **1 à 10** | Utilisateur final |
+| Collecte des évaluations | 1 à 5 | Évaluatrices |
+| Restitution dans l'application | 4 à 10 | Utilisateurs |
 
 L'échelle courte relève d'une **intention de conception** : cinq boutons plutôt que dix, pour limiter la charge cognitive de l'évaluatrice et raccourcir le temps passé sur chaque photographie. Pour cette tâche, la finesse supplémentaire des dix niveaux n'aurait servi à rien, puisque l'agrégation de plusieurs dizaines de notes par photographie rétablit cette finesse au niveau de la variable cible.
 
-L'échelle de 1 à 10 a été retenue pour le produit pour les mêmes raisons de conception : elle est plus familière pour un utilisateur final, et sa granularité rend les écarts entre photographies plus lisibles. Les sorties du modèle sont donc **reportées sur cette échelle de 1 à 10** pour l'affichage.
+L'échelle de 4 à 10 a été retenue pour le produit pour les mêmes raisons de conception : elle est plus familière pour un utilisateur final, et sa granularité rend les écarts entre photographies plus lisibles.
 
 Ces motivations décrivent la logique des interfaces. Elles n'ont fait l'objet d'aucune mesure expérimentale dans ce projet et ne constituent pas des résultats.
+
+### Choix d'un score minimal de 4/10
+
+Bien que le score statistique puisse correspondre à une valeur inférieure à 4/10, l'application impose un seuil minimal de 4 pour des raisons d'expérience utilisateur.
+
+L'objectif principal de magneticAI n'est pas simplement d'attribuer une note, mais de permettre à l'utilisateur d'identifier les caractéristiques qui valorisent sa photographie et celles qui constituent des axes d'amélioration.
+
+Afficher une note particulièrement basse pourrait susciter une réaction négative et décourager l'utilisateur, sans apporter de valeur supplémentaire aux recommandations proposées. Le seuil de 4/10 a donc été retenu pour privilégier une expérience constructive, centrée sur l'amélioration des photographies.
+
+Cette limite intervient uniquement lors de la restitution du score dans l'application. Elle ne modifie ni les évaluations humaines collectées, ni l'entraînement du modèle statistique, ni ses coefficients.
 
 **Une troisième échelle, analytique.** Pour l'analyse des résultats, les rapports internes ramènent les notes sur une échelle partant de 0, car la plateforme de collecte imposait un plancher à 1 : ce point gratuit gonfle mécaniquement toute moyenne. La transformation est affine,
 
@@ -843,9 +847,9 @@ $$y_{\text{trans}} = \frac{y - 1}{4} \times 5$$
 
 et la moyenne globale de **2,67 / 5** devient ainsi **2,09 / 5** — soit $(2{,}67 - 1) / 4 \times 5 = 2{,}0875$. Ce **ratio de position** de 1,67 point sur 4 possibles, que les rapports nomment « percentile », n'est **pas un percentile statistique** : il ne compare aucune photographie à une distribution d'observations.
 
-Ce traitement concerne la **lecture des notes humaines**. Il ne doit être confondu **ni** avec le centrage des notes moyennes évoqué en [section 4](#4-collecte-des-données-et-contrôle-qualité), dont la formule n'est pas disponible, **ni** avec la transformation finale du score applicatif sur 10, dont la formule complète n'est pas publiée. Le détail est documenté dans **[docs/statistical-interpretation.md](docs/statistical-interpretation.md#1-trois-opérations-trois-objets-distincts)**.
+Ce traitement concerne la **lecture des notes humaines**. Il ne doit être confondu **ni** avec le centrage des notes moyennes évoqué en [section 4](#4-collecte-des-données-et-contrôle-qualité), dont la formule n'est pas disponible, **ni** avec la transformation finale du score applicatif, dont la formule complète n'est pas publiée. Le détail est documenté dans **[docs/statistical-interpretation.md](docs/statistical-interpretation.md#1-trois-opérations-trois-objets-distincts)**.
 
-> **Ce qui reste inchangé.** La modélisation repose intégralement sur les évaluations humaines d'origine, recueillies de 1 à 5. Le passage à 1 à 10 intervient **après** l'estimation, dans la restitution produit : c'est une mise en forme de la sortie, et non une transformation de la variable cible ou des données d'entraînement. La formule exacte de ce report relève de l'implémentation et n'est pas documentée ici ; elle ne doit pas être confondue avec le facteur 5 appliqué aux coefficients applicatifs ([section 8](#8-ajustement-des-coefficients-selon-les-effectifs)).
+> **Ce qui reste inchangé.** La modélisation repose intégralement sur les évaluations humaines d'origine, recueillies de 1 à 5. Le passage à l'échelle de 4 à 10 intervient **après** l'estimation, dans la restitution produit : c'est une mise en forme de la sortie, et non une transformation de la variable cible ou des données d'entraînement. La formule exacte de ce report relève de l'implémentation et n'est pas documentée ici ; elle ne doit pas être confondue avec le facteur 5 appliqué aux coefficients applicatifs ([section 8](#8-ajustement-des-coefficients-selon-les-effectifs)).
 
 ### Interface mobile
 
@@ -861,7 +865,7 @@ Les captures ci-dessous ont été relevées sur l'application mobile, sur Androi
 </tr>
 </table>
 
-Dans la galerie, les scores apparaissent avec une décimale : l'échelle de 1 à 10 est continue, et non une succession de paliers entiers. La restitution d'une photographie comporte toujours trois blocs — un niveau qualitatif (*Good Potential*, *Low Effectiveness*), une liste de points d'appui et une liste de points à reconsidérer — qui traduisent en langage courant les contributions du modèle et les labels du LLM.
+Dans la galerie, les scores apparaissent avec une décimale : l'échelle de 4 à 10 est continue, et non une succession de paliers entiers. La restitution d'une photographie comporte toujours trois blocs — un niveau qualitatif (*Good Potential*, *Low Effectiveness*), une liste de points d'appui et une liste de points à reconsidérer — qui traduisent en langage courant les contributions du modèle et les labels du LLM.
 
 ### Interface web
 
@@ -877,36 +881,9 @@ Les deux captures ci-dessous ont été relevées sur l'application web, dans son
 
 Le second exemple illustre une pratique que l'on retrouve sur les deux supports : l'incertitude propre à la labellisation automatisée est **affichée à l'utilisateur**, et pas seulement documentée dans la méthode.
 
-### Constat transversal
-
-Web et mobile restituent la même information — un score, des facteurs favorables, des facteurs défavorables — avec une mise en page adaptée à l'écran. Le score provient du modèle statistique ; les libellés qui l'accompagnent proviennent des labels produits par le LLM. Aucun de ces écrans n'affiche une note attribuée par le LLM.
-
-La répartition des rôles entre la cofondation, le pilotage data et le développement des interfaces est détaillée en [section 13](#13-contributions-personnelles-et-compétences-techniques).
-
 ---
 
-## 12. Limites scientifiques et perspectives d'amélioration
-
-**Limites.**
-
-- **Métriques en échantillon.** Le R², le R² ajusté et le RMSE sont calculés sur les données d'ajustement ; la validation croisée a servi à choisir lambda, pas à estimer une performance hors échantillon. La capacité de généralisation du modèle n'est donc pas démontrée par ces chiffres.
-- **Nature observationnelle.** Les coefficients représentent des associations statistiques estimées entre les caractéristiques visuelles et les évaluations humaines, et non des effets causaux démontrés.
-- **Mesure indirecte.** La note moyenne agrège des jugements portés sur des photographies ; elle ne mesure aucun comportement réel de swipe.
-- **Périmètre de l'échantillon.** Le modèle repose sur 500 photographies et 50 évaluatrices, dont 80 % américaines et 20 % canadiennes ; sa validité externe n'est pas établie.
-- **Dépendance au LLM de labellisation.** Les labels dépendent du modèle, du prompt et du vocabulaire contrôlé. Une évolution de l'un de ces éléments peut modifier les variables produites, sans que le modèle statistique en soit informé.
-- **Stabilité des coefficients.** L'importance d'un coefficient ne garantit pas sa stabilité statistique, en particulier pour les labels rares ; l'ajustement de la section 8 est heuristique et ne quantifie pas l'incertitude.
-- **Audit humain des labels.** Le protocole d'audit et les mesures d'accord associées doivent être documentés pour que la qualité des labels d'entraînement soit évaluable.
-
-**Perspectives.**
-
-- Évaluer la performance sur un jeu de test indépendant, distinct des données ayant servi à l'ajustement et à la sélection de lambda.
-- Documenter le protocole d'audit humain des labels et les mesures d'accord entre annotateurs.
-- Étudier la stabilité des labels produits par le LLM face à des variations de prompt ou de version de modèle.
-- Conduire une étude prospective pour vérifier si la modification d'une caractéristique visuelle produit l'effet attendu sur le score.
-
----
-
-## 13. Contributions personnelles et compétences techniques
+## 12. Contributions personnelles et compétences techniques
 
 **Rôle.** Cofondateur et Chief Data Officer de magneticAI, de 2023 à 2026. J'ai conçu la méthodologie statistique, le système de labellisation et les prompts LLM, et piloté la dimension statistique et data du produit. J'ai également animé plus de la moitié des passations de l'étude expérimentale auprès des participantes féminines. Le produit a été conçu avec mon cofondateur ; le développement des frontends React et React Native a été réalisé par l'équipe de développement.
 
@@ -925,7 +902,7 @@ La répartition des rôles entre la cofondation, le pilotage data et le dévelop
 
 ---
 
-## 14. Démonstration reproductible en R
+## 13. Démonstration reproductible en R
 
 Le dépôt contient une démonstration entièrement exécutable des choix méthodologiques décrits dans ce document : **[examples/elastic_net_demo.R](examples/elastic_net_demo.R)**, documentée dans **[examples/README.md](examples/README.md)**.
 
@@ -933,7 +910,7 @@ Le dépôt contient une démonstration entièrement exécutable des choix métho
 
 **Ce qu'elle n'est pas.** Les données sont synthétiques. Les constantes qui fabriquent la cible sont arbitraires : ce ne sont pas les coefficients du modèle magneticAI. **Les résultats de la démonstration sont indépendants des résultats historiques de magneticAI** — ils ne les reproduisent pas, ne les remplacent pas et ne s'y comparent pas, puisque les métriques de la [section 7](#7-modélisation-statistique--elastic-net) sont calculées sur les données d'ajustement tandis que celles de la démonstration sont mesurées sur un jeu de test indépendant.
 
-**Ce qu'elle ne reproduit pas.** L'ajustement des coefficients selon les effectifs ([section 8](#8-ajustement-des-coefficients-selon-les-effectifs)) n'y est pas implémenté : sa formule n'est pas publiée, et aucune formule de substitution n'est proposée. La transformation vers le score affiché sur 10 n'est pas non plus reproduite : la démonstration s'arrête à la note moyenne, sur l'échelle de collecte de 1 à 5.
+**Ce qu'elle ne reproduit pas.** L'ajustement des coefficients selon les effectifs ([section 8](#8-ajustement-des-coefficients-selon-les-effectifs)) n'y est pas implémenté : sa formule n'est pas publiée, et aucune formule de substitution n'est proposée. La transformation vers le score affiché dans l'application n'est pas non plus reproduite : la démonstration s'arrête à la note moyenne, sur l'échelle de collecte de 1 à 5.
 
 ### Exécution
 
@@ -957,14 +934,14 @@ Le script est déterministe : une unique graine est posée en tête de fichier e
 
 ---
 
-## 15. Documentation statistique approfondie
+## 14. Documentation statistique approfondie
 
 Les développements méthodologiques qui ne relèvent pas de la présentation synthétique du projet sont regroupés dans trois documents. Chacun se lit indépendamment.
 
 | Document | Contenu | À consulter pour |
 |---|---|---|
 | **[docs/model-development.md](docs/model-development.md)** | Évolution de l'architecture d'estimation : deux Elastic Net séquentiels, résidualisation, passage à l'estimation conjointe, limites de la première approche, schéma de comparaison | comprendre pourquoi le modèle retenu est **un** modèle et non deux |
-| **[docs/statistical-interpretation.md](docs/statistical-interpretation.md)** | Trois opérations d'échelle (normalisation 1–5 → 0–5, centrage non publié, score sur 10), variations relatives $\beta_j / \beta_0$, importance individuelle et cumulée $\lvert \beta_j \rvert \times n_j$, biais de granularité | lire un coefficient sans lui faire dire ce qu'il ne dit pas |
+| **[docs/statistical-interpretation.md](docs/statistical-interpretation.md)** | Trois opérations d'échelle (normalisation 1–5 → 0–5, centrage non publié, score affiché 4–10), variations relatives $\beta_j / \beta_0$, importance individuelle et cumulée $\lvert \beta_j \rvert \times n_j$, biais de granularité | lire un coefficient sans lui faire dire ce qu'il ne dit pas |
 | **[docs/statistical-segmentation.md](docs/statistical-segmentation.md)** | Quatre modèles spécialisés, constitution des groupes d'âge, lectures exploratoires, limites, et trois voies méthodologiques alternatives | évaluer ce qu'une segmentation de panel peut et ne peut pas établir |
 
 Ces documents ne publient ni les rapports originaux, ni les données individuelles, ni le code historique, ni la table complète des coefficients. Ils prolongent les sections [2](#2-problématique-scientifique), [4](#4-collecte-des-données-et-contrôle-qualité), [5](#5-découverte-et-construction-des-labels--feature-engineering), [7](#7-modélisation-statistique--elastic-net), [8](#8-ajustement-des-coefficients-selon-les-effectifs), [9](#9-résultats-statistiques-et-interprétabilité) et [11](#11-présentation-des-applications).

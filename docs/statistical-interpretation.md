@@ -27,7 +27,7 @@ alors qu'elles n'opèrent pas au même moment et pas sur le même objet.
 | **Normalisation 1–5 → 0–5** | $y_{\text{trans}} = \dfrac{y - 1}{4} \times 5$ | une note moyenne | oui, documentée ci-dessous |
 | **Centrage des notes** | non reproduite | les notes moyennes | **formule non disponible** |
 | **Coefficient applicatif** | coefficient ajusté × 5 | un coefficient | principe documenté, [section 8](../README.md#8-ajustement-des-coefficients-selon-les-effectifs) |
-| **Score affiché 1–10** | non reproduite | la prédiction du modèle | **formule non publiée** |
+| **Score affiché 4–10** | non reproduite | la prédiction du modèle | **formule non publiée** |
 
 ### La normalisation 1–5 → 0–5
 
@@ -63,9 +63,9 @@ par évaluatrice, par photographie, globale), ni la valeur retranchée, ni le
 moment où l'opération est appliquée. Aucune formule de substitution n'est
 proposée ici, et aucune des valeurs de ce document ne prétend la reproduire.
 
-### Le score affiché sur 10
+### Le score affiché dans l'application
 
-Le passage de la sortie du modèle à l'échelle d'affichage 1–10 relève de
+Le passage de la sortie du modèle à l'échelle d'affichage 4–10 relève de
 l'implémentation produit ; sa formule complète n'est pas publiée
 ([section 11](../README.md#11-présentation-des-applications)). Il ne doit être
 confondu **ni** avec la normalisation 1–5 → 0–5, qui s'applique aux notes
@@ -247,11 +247,6 @@ aucun de ces deux pourcentages n'est mesurable avec précision.
 | Importance cumulée $I_j$ | un classement descriptif du poids observé dans le corpus | une décomposition de la variance expliquée |
 | Parts fixes / changeables | un ordre de grandeur, avec sa marge d'erreur méthodologique | un résultat chiffré à citer |
 | Normalisation 1–5 → 0–5 | une remise à zéro du plancher de collecte | un percentile, un classement, une note produit |
-
-Ces précautions rejoignent celles de la
-[section 12 du README](../README.md#12-limites-scientifiques-et-perspectives-damélioration),
-qui documente le caractère observationnel des données et l'absence de métriques
-hors échantillon sur le modèle de production.
 
 ---
 
