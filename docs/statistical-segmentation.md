@@ -39,8 +39,8 @@ en section 7.
 
 | Modèle | Population retenue | Effectif | Base de la cible |
 |---|---|---:|---|
-| Origine familiale — groupe 1 | évaluatrices ayant leurs deux parents de ce groupe | **17** | notes moyennes de ces seules évaluatrices |
-| Origine familiale — groupe 2 | évaluatrices ayant leurs deux parents de ce groupe | **16** | idem |
+| Origine familiale — White | 17 femmes ayant leurs deux parents blancs | **17** | notes moyennes de ces seules évaluatrices |
+| Origine familiale — Latina | 16 femmes ayant leurs deux parents latino-américains | **16** | idem |
 | Âge 22–27 | évaluatrices dans cette bande d'âge | non publié | idem |
 | Âge 35–45 | évaluatrices dans cette bande d'âge | non publié | idem |
 
@@ -50,10 +50,13 @@ dans aucun des deux groupes, la règle de classement exigeant les **deux** paren
 dans le groupe retenu.
 
 Aucun modèle équivalent n'a été conduit pour les autres origines familiales
-représentées dans le panel : **les effectifs de participantes étaient insuffisants
-pour permettre l'ajustement** d'un modèle lisible. Ce constat d'exclusion fait
-partie du résultat méthodologique, et il est aussi important que les contrastes
-observés ailleurs.
+représentées dans le panel : les effectifs de participantes appartenant à ces
+groupes, notamment africaine ou asiatique, étaient **insuffisants pour permettre
+l'ajustement** d'un modèle lisible. Ce constat d'exclusion fait partie du résultat
+méthodologique, et il est aussi important que les contrastes observés ailleurs.
+
+La classification d'origine utilisée lors de l'étude est conservée telle quelle :
+les critères d'appartenance aux groupes n'ont pas été modifiés.
 
 ---
 

@@ -684,11 +684,15 @@ de comparaison.
 ### Modèles spécialisés — segmentation exploratoire du panel
 
 Quatre modèles supplémentaires ont été ajustés sur des sous-populations du même
-panel de 50 évaluatrices — deux groupes d'origine familiale (17 et 16
-participantes) et deux bandes d'âge (22–27 et 35–45 ans) — pour explorer
+panel de 50 évaluatrices — deux groupes d'origine familiale, **17 femmes ayant deux
+parents blancs (White)** et **16 femmes ayant deux parents latino-américains
+(Latina)**, et deux bandes d'âge (22–27 et 35–45 ans) — pour explorer
 l'**hétérogénéité des préférences** et la faisabilité d'une personnalisation du
-modèle. Ces modèles **n'ont pas été déployés en production** et leurs écarts de
-coefficients n'ont fait l'objet d'**aucun test de significativité**.
+modèle. Les effectifs de participantes appartenant aux autres groupes d'origine,
+notamment africaine ou asiatique, n'ont pas permis de construire des modèles
+spécialisés pour ces populations. Ces modèles **n'ont pas été déployés en
+production** et leurs écarts de coefficients n'ont fait l'objet d'**aucun test de
+significativité**.
 
 La méthode de constitution des groupes d'âge mérite d'être retenue : la médiane
 d'âge du panel est de 29 ans, mais un découpage à la médiane aurait séparé des
@@ -706,11 +710,9 @@ L'estimation glmnet n'est pas la dernière étape avant le scoring.
 
 ### Pourquoi l'effectif d'un label compte
 
-Un coefficient estimé à partir de deux photographies est généralement moins fiable qu'un coefficient estimé à partir de plusieurs dizaines de photographies. Dans le premier cas, la valeur estimée dépend fortement des deux photographies concernées : qu'elles soient remplacées par deux autres, et le coefficient peut changer sensiblement. Dans le second cas, l'estimation se moyenne sur un grand nombre d'observations et devient plus stable.
+Un coefficient estimé à partir de quelques photographies est généralement moins stable qu'un coefficient reposant sur plusieurs dizaines d'observations. La régularisation Elastic Net ne comporte pas de correction explicitement fondée sur le nombre de photographies associées à chaque label.
 
-La régularisation ne corrige pas directement la fiabilité liée à l'effectif : elle réduit les coefficients en fonction de leur contribution au modèle. Elle n'y est pas pour autant insensible. glmnet standardise les variables avant pénalisation, et un label rare porté par peu de photographies présente une variance faible et une distribution très déséquilibrée, qui influent indirectement sur son coefficient estimé. Cette influence ne constitue pas une correction explicite.
-
-Le modèle comporte donc une **correction supplémentaire après l'entraînement** : une **pénalisation explicitement fondée sur les effectifs des labels**, destinée à atténuer les coefficients associés aux labels rares.
+Une correction supplémentaire a donc été appliquée après l'entraînement afin de tenir compte de cette instabilité potentielle. Elle réduit la valeur absolue des coefficients associés aux labels peu représentés, tandis que ceux bénéficiant d'effectifs importants sont davantage préservés. Cette méthode favorise ainsi, relativement, les caractéristiques dont les coefficients reposent sur un plus grand nombre d'observations.
 
 ### Trois coefficients successifs
 
@@ -719,6 +721,18 @@ Le modèle comporte donc une **correction supplémentaire après l'entraînement
 | 1 | **Coefficient brut Elastic Net** | Sortie directe de glmnet |
 | 2 | **Coefficient ajusté selon les effectifs** | Coefficient brut corrigé en fonction du nombre d'observations associées au label |
 | 3 | **Coefficient applicatif** | Coefficient ajusté multiplié par cinq, utilisé pour le scoring |
+
+### Adaptation des coefficients au score applicatif
+
+Les coefficients ajustés sont ensuite multipliés par cinq pour répondre à trois objectifs :
+
+- **Adaptation de l'échelle :** tenir compte du passage d'une notation de 1 à 5 lors de la collecte à un score applicatif théorique de 1 à 10.
+- **Compensation de l'atténuation :** contrebalancer en partie la réduction des coefficients provoquée par l'ajustement précédent selon les effectifs.
+- **Expérience utilisateur :** présenter des contributions plus lisibles et plus marquantes, par exemple +1,5 ou +1,2 point, plutôt que des variations de quelques dixièmes de point.
+
+Ce facteur multiplicatif relève donc à la fois d'une adaptation du modèle et d'un choix de conception produit. Il ne constitue pas une conversion statistique exacte entre les deux échelles. En revanche, appliquer le même multiplicateur positif à tous les coefficients ajustés préserve leurs signes, leurs proportions et leur hiérarchie relative.
+
+L'objectif principal reste de permettre à l'utilisateur d'identifier les caractéristiques de sa photographie qui contribuent le plus favorablement ou défavorablement à son score.
 
 ### Ce que cette correction n'est pas
 
@@ -743,7 +757,14 @@ Deux précautions encadrent cette lecture :
 - un coefficient s'interprète **relativement à la catégorie de référence** de sa variable ;
 - il s'interprète **conditionnellement aux autres variables du modèle** : il mesure la contribution propre de la variable, une fois les autres maintenues constantes.
 
-L'importance d'un coefficient ne garantit pas sa stabilité statistique : un coefficient élevé peut reposer sur peu d'observations, ou sur une colinéarité avec d'autres variables.
+Les catégories de référence ont été sélectionnées selon deux critères :
+
+- **Un effectif suffisamment important**, afin de disposer d'une base de comparaison relativement stable.
+- **Une modalité courante, neutre et intuitive**, permettant d'interpréter facilement les autres catégories.
+
+Par exemple, le t-shirt constitue la catégorie de référence pour les vêtements du haut du corps, tandis qu'une bouche fermée avec une expression neutre constitue la référence pour les expressions de la bouche.
+
+Les catégories de référence ne sont pas systématiquement affichées dans l'application : elles sont généralement intuitives, et leur affichage aurait inutilement alourdi l'interface utilisateur.
 
 ![Variables changeables — exemples de contributions au score applicatif](assets/charts/changeable-features.png)
 
@@ -754,40 +775,6 @@ Le graphique présente des **exemples de coefficients applicatifs ajustés**, c'
 > **Note de lecture.** Dans ce graphique, le libellé évoquant un costume correspond à la catégorie historique *sports coat without tie*, c'est-à-dire une veste habillée sans cravate.
 
 **Publication des coefficients.** La table complète des coefficients est une information propriétaire et n'est pas publiée dans ce dépôt. Le graphique ci-dessus en montre six exemples, choisis pour illustrer la lecture d'une contribution et de son effectif ; il ne prétend pas à l'exhaustivité et ne doit pas être lu comme un classement des variables les plus influentes.
-
-### Importance individuelle et importance cumulée des caractéristiques
-
-L'effectif affiché à côté de chaque barre du graphique ci-dessus n'est pas un
-ornement : il change la lecture du coefficient. Trois grandeurs interviennent.
-
-| Grandeur | Notation | Question posée |
-|---|---|---|
-| **Coefficient individuel** | $\beta_j$ | de quoi la note bouge quand ce label apparaît |
-| **Fréquence du label** | $n_j$ | combien de photographies du corpus portent ce label |
-| **Importance cumulée** | $I_j = \lvert \beta_j \rvert \times n_j$ | combien de poids total ce label représente dans le corpus |
-
-Deux labels suffisent à montrer que l'ordre des coefficients n'est pas l'ordre des
-poids observés :
-
-| Label | $\beta_j$ | $n_j$ | $I_j$ |
-|---|---:|---:|---:|
-| Indice de profession de pilote | 0,6864 | 2 | **1,37** |
-| Sourire avec les dents | 0,1379 | 92 | **12,69** |
-
-Le premier porte un coefficient **cinq fois plus élevé** que le second et un poids
-cumulé **neuf fois plus faible**, parce que deux photographies seulement le
-présentent. Un trait fréquent à effet modéré peut donc l'emporter, en pratique, sur
-un trait rare à effet fort — c'est ce qui a servi à hiérarchiser les
-recommandations produites par l'application.
-
-> **Indicateur descriptif.** $I_j$ n'est **pas** une décomposition formelle de la
-> variance expliquée : les $I_j$ ne s'additionnent pas pour reconstituer la variance
-> de la cible, les variables étant corrélées entre elles. Il mesure un poids observé
-> dans un corpus donné, et ce poids dépend du corpus.
-
-La méthode complète, les cinq exemples chiffrés et les quatre réserves d'usage sont
-détaillés dans
-**[docs/statistical-interpretation.md](docs/statistical-interpretation.md#3-importance-individuelle-et-importance-cumulée-des-caractéristiques)**.
 
 ---
 
