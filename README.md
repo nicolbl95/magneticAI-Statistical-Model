@@ -31,8 +31,6 @@ En combinant des évaluations humaines, une labellisation automatisée par des L
 
 Le modèle statistique repose sur **19 516 évaluations humaines**, recueillies auprès de **50 évaluatrices** sur un corpus de **500 photographies**, et retient **203 coefficients non nuls**.
 
-<img src="assets/banner.png" alt="magneticAI — les quatre étapes du projet : données humaines, labellisation LLM, modélisation Elastic Net, score applicatif" width="100%">
-
 ### Références du produit
 
 | Support | Lien |
@@ -41,6 +39,8 @@ Le modèle statistique repose sur **19 516 évaluations humaines**, recueillies 
 | Application web | https://app.magneticai.fyi/ |
 | iOS | https://apps.apple.com/us/app/magneticai-for-men/id6752293169 |
 | Android | https://play.google.com/store/apps/details?id=com.magneticai.app |
+
+<img src="assets/banner.png" alt="magneticAI — les quatre étapes du projet : données humaines, labellisation LLM, modélisation Elastic Net, score applicatif" width="100%">
 
 **Accéder au code** — [Démonstration reproductible en R sur données synthétiques](examples/elastic_net_demo.R) · [Documentation et résultats](examples/README.md).
 
@@ -904,33 +904,23 @@ Le second exemple illustre une pratique que l'on retrouve sur les deux supports 
 
 ## 13. Démonstration reproductible en R
 
-Le dépôt contient une démonstration entièrement exécutable des choix méthodologiques décrits dans ce document : **[examples/elastic_net_demo.R](examples/elastic_net_demo.R)**, documentée dans **[examples/README.md](examples/README.md)**.
+Le dépôt contient une [**démonstration exécutable en R**](examples/elastic_net_demo.R) illustrant la méthodologie statistique utilisée dans magneticAI à partir de données synthétiques.
 
-**Ce qu'elle fait.** Elle génère 500 photographies fictives décrites par neuf familles de variables catégorielles, en fait l'analyse exploratoire, les encode en variables indicatrices avec des références explicites et des termes d'interaction, entraîne un Elastic Net avec la configuration documentée en [section 7](#7-modélisation-statistique--elastic-net) — $\alpha = 0,055$, validation croisée 10 folds, `lambda.min.ratio = 1e-5`, `nlambda = 300`, sélection `lambda.min` — puis l'évalue sur 100 photographies de test que le modèle n'a jamais vues, contre une référence naïve. Elle vérifie le protocole de séparation par une série d'assertions exécutées à l'exécution, et se termine par la décomposition numérique complète d'une prédiction, contrôlée contre `predict()`.
+Le script génère un dataset simulant 500 photographies, réalise une analyse exploratoire, encode les variables catégorielles et leurs interactions, entraîne un modèle Elastic Net avec les hyperparamètres du modèle historique, puis évalue ses performances sur un jeu de test indépendant de 100 observations.
 
-**Ce qu'elle n'est pas.** Les données sont synthétiques. Les constantes qui fabriquent la cible sont arbitraires : ce ne sont pas les coefficients du modèle magneticAI. **Les résultats de la démonstration sont indépendants des résultats historiques de magneticAI** — ils ne les reproduisent pas, ne les remplacent pas et ne s'y comparent pas, puisque les métriques de la [section 7](#7-modélisation-statistique--elastic-net) sont calculées sur les données d'ajustement tandis que celles de la démonstration sont mesurées sur un jeu de test indépendant.
+Il intègre également des vérifications du protocole d'entraînement, une comparaison avec un modèle de référence simple et une décomposition des prédictions permettant d'interpréter la contribution de chaque variable.
 
-**Ce qu'elle ne reproduit pas.** L'ajustement des coefficients selon les effectifs ([section 8](#8-ajustement-des-coefficients-selon-les-effectifs)) n'y est pas implémenté : sa formule n'est pas publiée, et aucune formule de substitution n'est proposée. La transformation vers le score affiché dans l'application n'est pas non plus reproduite : la démonstration s'arrête à la note moyenne, sur l'échelle de collecte de 1 à 5.
+Les données et les résultats de cette démonstration sont synthétiques. Elle ne reproduit ni les coefficients originaux de magneticAI, ni leurs ajustements selon les effectifs, ni la transformation finale du score applicatif.
 
 ### Exécution
 
-Dépendances : R (3.6 ou supérieur) et le package `glmnet`. Les six figures sont produites avec les fonctions graphiques de base de R, sans autre dépendance.
+Dépendances : R (3.6 ou supérieur) et le package `glmnet`.
 
-```sh
+```bash
 Rscript examples/elastic_net_demo.R
 ```
 
-Le script est déterministe : une unique graine est posée en tête de fichier et deux exécutions successives produisent des sorties identiques. Les figures PNG sont écrites dans `examples/output/`, répertoire non versionné car régénérable.
-
-### Ce que la démonstration vérifie
-
-**L'absence de fuite de données ne se déduit pas des résultats.** Un ordre de RMSE conforme à l'attente — ajustement, validation croisée, test — se retrouve aussi dans des protocoles qui fuient, et un protocole correct peut produire un ordre désordonné par simple hasard d'échantillonnage. La validité s'établit donc par le protocole : le script exécute **dix assertions**, et l'exécution échoue si l'une d'elles tombe — jeux disjoints et exhaustifs, niveaux de facteurs figés sur l'entraînement seul, validation croisée appelée sur `X_train`/`y_train`, `lambda.min` lu sur la courbe croisée interne, schéma de colonnes identique, indicatrices 0/1, cible absente des variables explicatives, chaque colonne dérivable des seuls labels.
-
-**Les prédictions ne sont pas bornées.** Une régression linéaire ne garantit pas de rester dans le support de la cible, et deux prédictions de test dépassent 5 sur l'échelle de 1 à 5. Les métriques publiées sont celles du modèle **brut** ; une démonstration secondaire d'écrêtage `pmin(5, pmax(1, .))` est présentée à part, comme option de présentation et non comme étape d'estimation. Elle ne reproduit aucune transformation propriétaire de magneticAI.
-
-**Trois figures sont versionnées** dans `examples/figures/` et affichées dans [examples/README.md](examples/README.md#trois-figures-de-la-démonstration) : la courbe de validation croisée, le chemin de régularisation avec le nombre de coefficients non nuls, et la décomposition d'une prédiction. Les résultats se consultent donc sans installer R ; les six figures restent régénérables en local dans `examples/output/`.
-
-**[examples/README.md](examples/README.md)** donne la configuration complète, la table des métriques, la comparaison avec la référence naïve, la décomposition numérique d'une prédiction et les limites de la simulation. Ces résultats appartiennent à la démonstration : ils ne sont pas mis en avant ici, puisqu'ils ne mesurent rien du modèle de production.
+La démonstration génère six graphiques, dont trois sont directement consultables dans la [**documentation dédiée**](examples/README.md), qui présente également les résultats, les métriques et la méthodologie complète.
 
 ---
 
